@@ -184,6 +184,7 @@ function textQuery(batch) {
     if (repo.readmePath) want.push(`readme: object(expression: "HEAD:${repo.readmePath}") { ... on Blob { text isTruncated } }`);
     if (repo.pkgPath) want.push(`pkg: object(expression: "HEAD:${repo.pkgPath}") { ... on Blob { text } }`);
     if (repo.supabaseConfigPath) want.push(`sbconfig: object(expression: "HEAD:${repo.supabaseConfigPath}") { ... on Blob { text } }`);
+    if (repo.requirementsPath) want.push(`requirements: object(expression: "HEAD:${repo.requirementsPath}") { ... on Blob { text } }`);
     if (want.length === 0) return '';
     return `
     r${i}: repository(owner: "${repo.owner}", name: "${repo.name}") {
@@ -231,7 +232,8 @@ async function collectPlatform(gh, platform, args, runMeta) {
     const readmePath = paths.find((p) => !p.includes('/') && README_AT_ROOT.test(p)) ?? null;
     const pkgPath = paths.find((p) => p === 'package.json') ?? null;
     const supabaseConfigPath = paths.find((p) => /^supabase\/config\.toml$/i.test(p)) ?? null;
-    withFiles.push({ ...repo, paths, treeTruncated: tree.truncated, readmePath, pkgPath, supabaseConfigPath });
+    const requirementsPath = paths.find((p) => /^requirements\.txt$/i.test(p)) ?? null;
+    withFiles.push({ ...repo, paths, treeTruncated: tree.truncated, readmePath, pkgPath, supabaseConfigPath, requirementsPath });
     if (withFiles.length % 50 === 0) log(`[${platform}]   file lists ${withFiles.length}`);
   }
   log(`[${platform}] ${withFiles.length} file lists`);
@@ -251,6 +253,7 @@ async function collectPlatform(gh, platform, args, runMeta) {
       const readme = got.readme?.text ?? null;
       const pkgText = got.pkg?.text ?? null;
       const supabaseConfig = got.sbconfig?.text ?? null;
+      const requirements = got.requirements?.text ?? null;
 
       let pkg = null;
       try { pkg = pkgText ? JSON.parse(pkgText) : null; } catch { pkg = null; }
@@ -291,6 +294,7 @@ async function collectPlatform(gh, platform, args, runMeta) {
         readme,
         packageJson: pkgText,
         supabaseConfig,
+        requirements,
       }) + '\n');
       written += 1;
     }

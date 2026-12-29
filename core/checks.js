@@ -305,13 +305,17 @@ async function buildContext(index) {
     ...Object.keys(pkg?.devDependencies ?? {}),
     ...Object.keys(pkg?.peerDependencies ?? {}),
   ]);
-  // Python projects list their dependencies elsewhere.
+  // Python projects list their dependencies elsewhere. Gathering them is best
+  // effort: a file that cannot be read here must not abort every check, so the
+  // individual check that needs it reports the problem instead.
   if (index.has('requirements.txt')) {
-    const text = await index.readText(index.resolve('requirements.txt'));
-    for (const line of (text ?? '').split(/\r?\n/)) {
-      const name = line.trim().split(/[=<>!~\[;\s]/)[0].toLowerCase();
-      if (name && !name.startsWith('#')) dependencies.add(name);
-    }
+    try {
+      const text = await index.readText(index.resolve('requirements.txt'));
+      for (const line of (text ?? '').split(/\r?\n/)) {
+        const name = line.trim().split(/[=<>!~\[;\s]/)[0].toLowerCase();
+        if (name && !name.startsWith('#')) dependencies.add(name);
+      }
+    } catch { /* reported by the check that reads it */ }
   }
   return { pkg, dependencies };
 }
