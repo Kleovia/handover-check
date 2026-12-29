@@ -22,6 +22,9 @@ import { isSecretPath } from '../core/secret-guard.js';
 const INTERNAL_DIR = 'internal';
 const CHUNK = 25;
 
+const LIMITS_NOTE =
+  "Lower bounds, not complete counts. To keep the work small, at most 50 source files per project were read (those whose paths most suggest Supabase use first), at most 20 migration files and at most 8 server-function files. A call made in a file that was not read is not counted, so every feature figure here is at least this and may be more. Percentages should be read as 'at least this many of the sampled projects', never as a share of all projects.";
+
 const MAX_SOURCE = 50;
 const MAX_MIGRATIONS = 20;
 const MAX_FUNCTION_FILES = 8;
@@ -196,6 +199,8 @@ async function main() {
     generated: new Date().toISOString().slice(0, 10),
     readOnly: 'source files, supabase/functions and supabase/migrations. Never .env*, never supabase/config.toml, never any file whose name suggests a secret.',
     perPlatformTarget: perPlatform,
+    limits: LIMITS_NOTE,
+    fileCaps: { sourceFiles: MAX_SOURCE, migrationFiles: MAX_MIGRATIONS, functionFiles: MAX_FUNCTION_FILES },
     byPlatform: {},
   };
 
