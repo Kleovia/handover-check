@@ -50,9 +50,23 @@ function ensurePrivateDir() {
   if (!existsSync(PRIVATE_DIR)) mkdirSync(PRIVATE_DIR, { recursive: true });
 }
 
-function readJsonl(path) {
-  if (!existsSync(path)) return [];
-  return readFileSync(path, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+/**
+ * The ids already collected, for --resume.
+ * Each record holds a repository's whole file list, so the file is read line by
+ * line and only the id is taken from each: parsing it all would undo the point
+ * of collecting in batches.
+ */
+function collectedIds(path) {
+  const ids = new Set();
+  if (!existsSync(path)) return ids;
+  for (const line of readFileSync(path, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    const m = line.match(/^\{"id":(\d+)/);
+    if (m) { ids.add(Number(m[1])); continue; }
+    // Key order is not guaranteed, so fall back to parsing this one line.
+    try { ids.add(JSON.parse(line).id); } catch { /* a half-written last line */ }
+  }
+  return ids;
 }
 
 // ---------------------------------------------------------------------------
@@ -200,7 +214,7 @@ async function collectPlatform(gh, platform, args, runMeta) {
   const samplePath = join(PRIVATE_DIR, `sample-${platform}.jsonl`);
   const framePath = join(PRIVATE_DIR, `frame-${platform}.json`);
 
-  const already = new Set(args.resume ? readJsonl(samplePath).map((r) => r.id) : []);
+  const already = args.resume ? collectedIds(samplePath) : new Set();
   if (!args.resume && existsSync(samplePath)) writeFileSync(samplePath, '');
   if (already.size) log(`[${platform}] resuming; ${already.size} already collected`);
 
@@ -216,44 +230,53 @@ async function collectPlatform(gh, platform, args, runMeta) {
   const { eligible, rejected } = await fetchMetadata(gh, fresh, cutoff);
   log(`[${platform}] ${eligible.length} pass eligibility; dropped: ${JSON.stringify(rejected)}`);
 
-  // C: file lists
-  const withFiles = [];
-  for (const repo of eligible) {
-    if (withFiles.length >= args.target * 2) break;
-    let tree;
-    try {
-      tree = await gh.tree(repo.owner, repo.name, repo.defaultBranch);
-    } catch (err) {
-      log(`   tree failed (${err.message.slice(0, 60)})`);
-      continue;
-    }
-    if (!tree) continue;
-    const paths = tree.paths.filter((e) => e.type === 'blob').map((e) => e.path);
-    const readmePath = paths.find((p) => !p.includes('/') && README_AT_ROOT.test(p)) ?? null;
-    const pkgPath = paths.find((p) => p === 'package.json') ?? null;
-    const supabaseConfigPath = paths.find((p) => /^supabase\/config\.toml$/i.test(p)) ?? null;
-    const requirementsPath = paths.find((p) => /^requirements\.txt$/i.test(p)) ?? null;
-    withFiles.push({ ...repo, paths, treeTruncated: tree.truncated, readmePath, pkgPath, supabaseConfigPath, requirementsPath });
-    if (withFiles.length % 50 === 0) log(`[${platform}]   file lists ${withFiles.length}`);
-  }
-  log(`[${platform}] ${withFiles.length} file lists`);
-
-  // D: the few texts the checks need
+  // C and D together, in small batches.
+  //
+  // The founder's machine has 8 GB of RAM, so the collector never holds the
+  // whole sample. Each batch fetches its file listings, fetches the few texts
+  // the checks need, appends to private/ and is then dropped, which caps peak
+  // memory at one batch of repositories rather than all of them.
   const BATCH = 25;
+  const cap = Math.ceil(args.target * 1.6);
   let written = 0;
-  const dropped = { unconfirmed: 0, tooSmall: 0, samples: [] };
+  let listings = 0;
+  const dropped = { unconfirmed: 0, samples: [] };
 
-  for (let i = 0; i < withFiles.length; i += BATCH) {
-    const batch = withFiles.slice(i, i + BATCH);
-    const query = textQuery(batch);
+  for (let i = 0; i < eligible.length && written < cap; i += BATCH) {
+    const slice = eligible.slice(i, i + BATCH);
+
+    // C: one file listing per repository.
+    const withFiles = [];
+    for (const repo of slice) {
+      let tree;
+      try {
+        tree = await gh.tree(repo.owner, repo.name, repo.defaultBranch);
+      } catch (err) {
+        log(`   file listing failed (${err.message.slice(0, 60)})`);
+        continue;
+      }
+      if (!tree) continue;
+      listings += 1;
+      const paths = tree.paths.filter((e) => e.type === 'blob').map((e) => e.path);
+      withFiles.push({
+        ...repo,
+        paths,
+        treeTruncated: tree.truncated,
+        readmePath: paths.find((p) => !p.includes('/') && README_AT_ROOT.test(p)) ?? null,
+        pkgPath: paths.find((p) => p === 'package.json') ?? null,
+        supabaseConfigPath: paths.find((p) => /^supabase\/config\.toml$/i.test(p)) ?? null,
+        requirementsPath: paths.find((p) => /^requirements\.txt$/i.test(p)) ?? null,
+      });
+    }
+    if (withFiles.length === 0) continue;
+
+    // D: the few texts the checks need, in one request for the batch.
+    const query = textQuery(withFiles);
     const body = query ? await gh.graphql(query) : { data: {} };
 
-    for (const [j, repo] of batch.entries()) {
+    for (const [j, repo] of withFiles.entries()) {
       const got = body.data?.[`r${j}`] ?? {};
-      const readme = got.readme?.text ?? null;
       const pkgText = got.pkg?.text ?? null;
-      const supabaseConfig = got.sbconfig?.text ?? null;
-      const requirements = got.requirements?.text ?? null;
 
       let pkg = null;
       try { pkg = pkgText ? JSON.parse(pkgText) : null; } catch { pkg = null; }
@@ -291,16 +314,18 @@ async function collectPlatform(gh, platform, args, runMeta) {
         treeTruncated: repo.treeTruncated,
         paths: repo.paths,
         readmePath: repo.readmePath,
-        readme,
+        readme: got.readme?.text ?? null,
         packageJson: pkgText,
-        supabaseConfig,
-        requirements,
+        supabaseConfig: got.sbconfig?.text ?? null,
+        requirements: got.requirements?.text ?? null,
       }) + '\n');
       written += 1;
     }
-    log(`[${platform}]   texts ${Math.min(i + BATCH, withFiles.length)}/${withFiles.length} (kept ${written})`);
+
+    log(`[${platform}]   ${Math.min(i + BATCH, eligible.length)}/${eligible.length} examined, ${written} collected`);
   }
 
+  log(`[${platform}] ${listings} file listings`);
   log(`[${platform}] collected ${written}; dropped unconfirmed ${dropped.unconfirmed}`);
   if (dropped.samples.length) {
     writeFileSync(join(PRIVATE_DIR, `unconfirmed-${platform}.json`), JSON.stringify(dropped.samples, null, 2));
