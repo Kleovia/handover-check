@@ -83,11 +83,14 @@ Each check is defined exactly in [`METHOD.md`](METHOD.md).
 
 ## What it never does
 
-- **It never opens a file that might hold a secret.** `.env`, `.env.*`, key,
+- **It never opens a settings or credential file.** `.env`, `.env.*`, key,
   token and credential files are refused by
   [`core/secret-guard.js`](core/secret-guard.js), below the checks, so no check
   can reach one. An example settings file such as `.env.example` is recognised
-  by its **name only**; its contents are never read.
+  by its **name only**; its contents are never read. The one project file it
+  does open beyond the manifests and the README is `supabase/config.toml`, from
+  which it takes **function names only** — no value and no setting name in it is
+  read or shown.
 - **It makes no network calls** and sends nothing anywhere.
 - **It changes nothing.** Every file is opened read-only.
 

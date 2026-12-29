@@ -66,8 +66,14 @@ An example settings file such as `.env.example` is evidence for check 3. Its
 **name** is all that is used. Its contents are never read, and asking to read it
 throws. This is covered by tests.
 
-Only what each check needs is read: the list of file names, `package.json`,
-`requirements.txt`, `supabase/config.toml` and the README.
+No secret was recorded or published. Settings files such as `.env` were never
+opened. `supabase/config.toml`, which was read early in the run, was then
+removed from the working data and is no longer read.
+
+Only what each check needs is read. For the study that is the list of file
+names, `package.json`, `requirements.txt` and the README. The free
+command-line tool reads one file more, `supabase/config.toml`, taking function
+names from it and nothing else; see check 5.
 
 ## Finding the projects
 

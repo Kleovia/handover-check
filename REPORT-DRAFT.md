@@ -174,8 +174,10 @@ confirm, including an unrelated tool that writes a directory of the same name as
 one of the markers.
 
 No repository is named here and none will be. Only totals were recorded. No
-repository owner was contacted in any way, no file that might hold a secret was
-ever opened, and every request made was a read.
+repository owner was contacted in any way, and every request made was a read. No
+secret was recorded or published. Settings files such as `.env` were never
+opened. `supabase/config.toml`, which was read early in the run, was then
+removed from the working data and is no longer read.
 
 The full method, every threshold and every check's exact definition is published
 alongside this report, together with the free command-line tool. The tool runs
