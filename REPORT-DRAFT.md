@@ -9,9 +9,12 @@ was no README at all.
 
 ## What was measured
 
-An app changes hands when the person who built it stops working on it. Seven
+An app changes hands when the person who built it stops working on it. Six
 things a new developer would need were counted, each one something a machine can
-confirm from file names, manifests or README text.
+confirm from file names, manifests or README text. A seventh, whether server
+function code is kept in the project, was examined and is reported below as a
+note rather than as a figure, because it cannot be measured reliably from a
+repository.
 
 The sample was 1,600 public repositories: 1,148 built with Lovable and 452 built
 with Bolt, all worked on in the last 12 months, none of them forks, templates or
@@ -29,7 +32,6 @@ rather than counted as missing the basic, and the number it applies to is given.
 | At least one test | 24.7% | 1,600 |
 | An example settings file naming what the app needs | 27.5% | 1,600 |
 | Database changes saved as migration files | 77.5% | 903 |
-| Server function code kept in the project | 99.6% | 514 |
 | Exact dependency versions pinned in a lock file | 98.3% | 1,591 |
 | A licence file stating the terms of use | 12.3% | 1,600 |
 
@@ -49,7 +51,7 @@ The first is a scaffolded example test. 326 Lovable projects contain the same
 example test file, `src/test/example.test.ts`; 40 of these files were read and
 all 40 were identical, containing a single assertion that `true` is `true`. It
 says nothing about the app around it. Counting it would have recorded those 326
-projects as having tests when what they have is the file they were given.
+projects as having tests when what they have is a placeholder.
 
 The second is a test command with nothing to run. Twenty-eight projects had a
 command such as `vitest run` in their manifest but no test file anywhere; such a
@@ -63,9 +65,9 @@ An example settings file lists the settings an app needs without giving their
 values, so that whoever picks the project up knows what to supply. It was in
 place in 27.5% of projects.
 
-One thing to note beside that figure. Lovable generates a file,
-`src/integrations/supabase/client.ts`, that holds the project's connection to
-its database, and 40.8% of the Lovable projects in the sample have it. Sixty of
+One thing to note beside that figure. 40.8% of the Lovable projects in the
+sample contain a file, `src/integrations/supabase/client.ts`, that holds the
+connection to the database. Sixty of
 those that have it and no example settings file were read to see whether the
 settings were already inside it. In 11 of the 60, the address and public key
 were written into the file, so those apps run without anything being supplied
@@ -76,21 +78,30 @@ supplied and nothing in the project records what they are.
 So the absence of an example settings file is, for about four in five of the
 projects looked at, a gap rather than a design choice.
 
-### On server function code
+### A note on server function code: why there is no figure
 
-This figure, 99.6%, is the weakest of the seven and should be read with care. It
-can only see a server function that the repository itself mentions: a function
-folder that is present but holds no code. Two projects of 514 were in that
-state. A function created in a hosted dashboard and never committed leaves no
-trace in a repository, and `supabase/config.toml`, which can record that a
-function exists, is deliberately not read by this study. The figure therefore
-says that function folders in these repositories almost always contain code. It
-does not say that these apps keep all of their server functions in the
-repository, and it should not be quoted as though it did.
+Whether an app keeps its server function code in the project matters for a
+handover, and it is the one item here that a repository cannot answer reliably.
 
-### Two basics that are mostly in place
+All a repository can show is a function folder that is present but holds no
+code. Across the 514 projects with such a folder, two were in that state. That
+is not a measure of the thing worth knowing. A function created in a hosted
+dashboard and never committed leaves no trace in a repository at all, and
+`supabase/config.toml`, which can record that a function exists, is not read by
+this study. So a project whose functions live only in the dashboard looks the
+same here as one with no functions.
 
-Lock files are in place in 98.3% of projects: nearly every project has one.
+The 99.6% that follows from those two projects is therefore not published as one
+of the figures above. It would read as though these apps keep their server
+function code in the project, which is not what it shows.
+
+The free command-line tool, which runs on a folder you already have and sends
+nothing anywhere, does read `supabase/config.toml`, and will name any function
+declared there whose code is not saved.
+
+### Lock files and licences
+
+Lock files are in place in 98.3% of projects.
 
 Licence files are in place in 12.3%. This is recorded for information only and
 no conclusion is drawn from it. A licence governs how others may use the code,
@@ -117,7 +128,6 @@ for Lovable and 452 for Bolt.
 | At least one test | 22.3% | 30.8% |
 | An example settings file | 21.3% | 43.1% |
 | Database migrations saved | 77.1% | 78.2% |
-| Server function code in the project | 99.7% | 99.4% |
 | Exact versions pinned | 98.8% | 97.1% |
 | A licence file | 12.6% | 11.5% |
 
@@ -139,7 +149,7 @@ what each one puts into a project when it creates it.
   is the most important limit on these numbers.
 - **A working rebuild was not tested.** Whether any of these apps can actually
   be rebuilt and run by someone new was not checked. Doing that would mean
-  building each project, which was out of scope. A project can hold all seven
+  building each project, which was out of scope. A project can hold all six
   basics and still not rebuild.
 - **Only what a repository shows.** Anything kept outside the repository, such
   as a server function written in a hosted dashboard, leaves no trace to count.
@@ -168,8 +178,9 @@ repository owner was contacted in any way, no file that might hold a secret was
 ever opened, and every request made was a read.
 
 The full method, every threshold and every check's exact definition is published
-alongside this report, together with the free command-line tool that runs the
-same seven checks on a project folder, so anyone can check their own app.
+alongside this report, together with the free command-line tool. The tool runs
+these six checks on a project folder, and the server function check as well,
+which it can answer where this study cannot, so anyone can check their own app.
 
 Run on 29 December 2026, method version 1.0.0. The study repeats every six
 months with a fresh sample.

@@ -330,19 +330,29 @@ versions to pin.
 
 **Not applicable when** the repository has no `supabase/functions/` folder.
 
-*This check is weak, and the report says so.* It does not read
-`supabase/config.toml`, which can record that a function exists. That file can
-carry project settings, so this study leaves it unread; any contents collected
-before that decision were deleted from the working sample with
-`study/purge-field.js`. The cost is that the most informative case — a function
-declared in configuration but never committed — can no longer be detected.
+*The study does not read `supabase/config.toml`; the free tool does.* That file
+can record that a function exists, but it can also carry project settings, and
+the study reads other people's repositories and publishes findings about them,
+so it leaves the file alone. Any contents collected before that decision were
+deleted from the working sample with `study/purge-field.js` (469 Lovable and 88
+Bolt records).
 
-What remains detectable is only an empty function folder, and in this run that
-was 2 repositories of 514, giving 99.6%. The earlier version of the check, which
-did read `config.toml`, gave 97.3%. Neither figure says that these apps keep
-all of their server functions in the repository: a function created in a hosted
-dashboard and never committed leaves no trace to count. The report states
-plainly that this figure should not be quoted as though it measured that.
+The free command-line tool runs offline, on a folder its own user chose, and
+sends nothing anywhere. There the file is read, and **only function names** are
+taken from it — the `[functions.<name>]` headings. No value and no setting name
+from the file is read, shown or stored, and a test asserts it. The tool will
+therefore name a function that is declared but has no code saved, which is the
+case that matters most in a handover. `runChecks` takes an explicit
+`readProjectConfig` option, set only by the tool, so the difference is one
+switch in one place rather than two implementations.
+
+*For the study, this leaves the check too weak to publish as a figure.* All it
+can detect is a function folder holding no code: 2 repositories of 514 in this
+run, giving 99.6%. The earlier version, which read `config.toml`, gave 97.3%.
+Neither says that these apps keep all their server functions in the repository,
+because a function created in a hosted dashboard leaves no trace to count. The
+report therefore carries this item as a note explaining why there is no figure,
+and publishes six figures, not seven.
 
 ### 6. Tests present — *code*
 

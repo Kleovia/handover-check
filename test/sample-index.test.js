@@ -59,6 +59,9 @@ test('the study and the free tool agree on the same project', async () => {
       mkdirSync(dirname(join(dir, path)), { recursive: true });
       writeFileSync(join(dir, path), body);
     }
+    // Same options both sides: the only intended difference between the study
+    // and the tool is that the tool may read supabase/config.toml, which is
+    // covered by its own test in checks.test.js.
     const local = await runChecks(LocalFileIndex.fromDirectory(dir));
     const remote = await runChecks(new SampleFileIndex(complete));
     assert.deepEqual(

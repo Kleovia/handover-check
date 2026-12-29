@@ -72,7 +72,10 @@ async function main() {
     process.exit(2);
   }
 
-  const { results, met } = await runChecks(index);
+  // This tool runs on a folder its own user chose, offline, and sends nothing
+  // anywhere, so it may read supabase/config.toml to spot a server function
+  // that is declared but never saved. Only function names are taken from it.
+  const { results, met } = await runChecks(index, { readProjectConfig: true });
   const applicable = results.filter((r) => r.status === MET || r.status === NOT_MET);
   const missing = results.filter((r) => r.status === NOT_MET);
   const notApplicable = results.filter((r) => r.status === NA);

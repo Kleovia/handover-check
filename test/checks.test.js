@@ -108,24 +108,45 @@ test('check 5: a function folder holding no code is not met', async () => {
     'supabase/functions/send-invoice/README.md': 'todo',
   }, 'server-functions');
   assert.equal(r.status, NOT_MET);
-  assert.match(r.detail, /no code/);
+  assert.match(r.detail, /no code saved/i);
 });
 
-test('check 5 never opens supabase/config.toml', async () => {
-  // The file can carry project settings, so this project leaves it unread.
-  const files = {
+test('the study never opens supabase/config.toml', async () => {
+  // Default behaviour, which is what the study uses.
+  const index = new MemoryFileIndex({
     'supabase/config.toml': '[functions.send-invoice]\nverify_jwt = false\n',
     'supabase/functions/send-invoice/index.ts': 'export default () => {}',
-  };
-  const index = new MemoryFileIndex(files);
+  });
   const opened = [];
   const realRead = index.readText.bind(index);
   index.readText = async (path) => { opened.push(path); return realRead(path); };
   await runChecks(index);
   assert.ok(
     !opened.some((p) => /config\.toml$/i.test(p)),
-    `config.toml must not be read; reads were ${JSON.stringify(opened)}`
+    `config.toml must not be read by the study; reads were ${JSON.stringify(opened)}`
   );
+});
+
+test('the offline tool reads the config and names the missing function', async () => {
+  const index = new MemoryFileIndex({
+    'supabase/config.toml': '[functions.send-invoice]\nverify_jwt = false\n[functions.nightly-report]\n',
+    'supabase/functions/send-invoice/index.ts': 'export default () => {}',
+  });
+  const { results } = await runChecks(index, { readProjectConfig: true });
+  const r = results.find((x) => x.id === 'server-functions');
+  assert.equal(r.status, NOT_MET);
+  assert.match(r.detail, /nightly-report/);
+});
+
+test('the offline tool shows function names only, never values from the config', async () => {
+  const index = new MemoryFileIndex({
+    'supabase/config.toml': '[functions.nightly-report]\nverify_jwt = false\nsecret_token = "do-not-show-me-anywhere"\n',
+  });
+  const { results } = await runChecks(index, { readProjectConfig: true });
+  const shown = JSON.stringify(results);
+  assert.ok(shown.includes('nightly-report'), 'the function name should be shown');
+  assert.ok(!shown.includes('do-not-show-me-anywhere'), 'no value from the config may be shown');
+  assert.ok(!shown.includes('verify_jwt'), 'no setting name from the config may be shown');
 });
 
 test('check 5: a shared helper alone is not a function', async () => {

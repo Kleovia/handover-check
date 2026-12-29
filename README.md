@@ -75,7 +75,7 @@ in place.
 | 2 | Database changes saved | Migration files are committed |
 | 3 | Settings listed | An example settings file exists, such as `.env.example` |
 | 4 | Exact versions pinned | A lock file is committed |
-| 5 | Server functions saved | Every server function folder holds code |
+| 5 | Server functions saved | Every server function folder holds code, and every function named in `supabase/config.toml` has code saved |
 | 6 | Tests present | At least one test file, or a real test command |
 | 7 | Licence stated | A licence file exists |
 
@@ -92,7 +92,10 @@ Each check is defined exactly in [`METHOD.md`](METHOD.md).
 - **It changes nothing.** Every file is opened read-only.
 
 It reads only what the checks need: the list of file names, `package.json`,
-`requirements.txt`, `supabase/config.toml` and the README.
+`requirements.txt`, the README, and `supabase/config.toml`. From that last file
+it takes **function names only**, to tell you if a server function is declared
+but has no code saved; no value or setting name in it is read or shown. The
+study does not read that file at all.
 
 ## The study
 

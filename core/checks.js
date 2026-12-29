@@ -211,11 +211,7 @@ async function checkVersionsPinned(index) {
   return { status: NOT_MET, detail: 'No lock file, so a rebuild may pull different versions.' };
 }
 
-async function checkServerFunctions(index) {
-  // supabase/config.toml is not read. It can carry project settings, so this
-  // project leaves it alone; the cost is that a function declared there but
-  // never committed can no longer be detected. What remains visible is a
-  // function folder that holds no code, and that is all this check now tests.
+async function checkServerFunctions(index, _ctx, options = {}) {
   const CODE = /\.(ts|js|tsx|mjs)$/i;
   const under = index.match(/(^|\/)supabase\/functions\/[^/]+\/.+/i)
     .filter((p) => !/\/_shared\//i.test(p));
@@ -229,15 +225,35 @@ async function checkServerFunctions(index) {
     if (CODE.test(path)) dirsWithCode.add(name);
   }
 
-  if (allDirs.size === 0) {
+  // supabase/config.toml can record that a function exists. The study never
+  // reads it: it can carry project settings, and the study publishes findings
+  // about other people's repositories. The free tool runs offline on a folder
+  // its own user chose and sends nothing anywhere, so there it is read, and
+  // only function NAMES are taken from it -- the [functions.<name>] headings.
+  // No value from the file is read, shown or stored.
+  let declared = [];
+  if (options.readProjectConfig) {
+    const configPath = index.resolve('supabase/config.toml');
+    if (configPath) {
+      const toml = await index.readText(configPath);
+      if (toml) {
+        declared = [...toml.matchAll(/^\s*\[functions\.([A-Za-z0-9_-]+)\]/gm)].map((m) => m[1]);
+      }
+    }
+  }
+
+  if (allDirs.size === 0 && declared.length === 0) {
     return { status: NA, detail: 'No sign that this project uses Supabase server functions.' };
   }
 
+  const missing = declared.filter((name) => !dirsWithCode.has(name));
   const empty = [...allDirs].filter((name) => !dirsWithCode.has(name));
-  if (empty.length > 0) {
+  const absent = [...new Set([...missing, ...empty])];
+
+  if (absent.length > 0) {
     return {
       status: NOT_MET,
-      detail: `${empty.length} server function folder${empty.length === 1 ? '' : 's'} hold${empty.length === 1 ? 's' : ''} no code.`,
+      detail: `No code saved for ${absent.length} server function${absent.length === 1 ? '' : 's'}: ${absent.sort().join(', ')}.`,
     };
   }
   return {
@@ -368,15 +384,20 @@ async function buildContext(index) {
 
 /**
  * Run all seven checks over a file index.
+ *
+ * @param {object} [options]
+ * @param {boolean} [options.readProjectConfig] read supabase/config.toml, to
+ *   spot a server function declared there but never saved. Only the offline
+ *   command-line tool sets this; the study never reads that file.
  * @returns {Promise<{results: object[], met: number, applicable: number, methodVersion: string}>}
  */
-export async function runChecks(index) {
+export async function runChecks(index, options = {}) {
   const ctx = await buildContext(index);
   const results = [];
   for (const check of CHECKS) {
     let outcome;
     try {
-      outcome = await check.run(index, ctx);
+      outcome = await check.run(index, ctx, options);
     } catch (err) {
       outcome = { status: ERROR, detail: `Could not be checked: ${err.message}` };
     }

@@ -52,11 +52,19 @@ function statesPercent(value) {
   return [...draft.matchAll(/(\d+(?:\.\d+)?)%/g)].some((m) => Number(m[1]) === Number(value));
 }
 
+// Server function code is measured but is not published as one of the headline
+// figures: with supabase/config.toml unread, all it can detect is a function
+// folder holding no code, which is too little to stand beside the others. The
+// draft carries it as a note with its overall figure, and not in the tables, so
+// its per-platform figures are not required to appear.
+const NOT_IN_TABLES = new Set(['server-functions']);
+
 for (const check of CHECKS) {
   const overall = totals.overall.checks[check.id];
   if (overall.percentMet != null && !statesPercent(overall.percentMet)) {
     problems.push(`${check.title}: the draft does not state ${overall.percentMet}%`);
   }
+  if (NOT_IN_TABLES.has(check.id)) continue;
   for (const platform of Object.values(totals.byPlatform)) {
     const p = platform.checks[check.id];
     if (p.percentMet != null && !statesPercent(p.percentMet)) {
