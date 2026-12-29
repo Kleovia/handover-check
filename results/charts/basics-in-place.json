@@ -1,0 +1,47 @@
+{
+  "title": "How often each handover basic is in place",
+  "subtitle": "Public AI-built apps, 1600 repositories",
+  "unit": "percent of repositories where the check applies",
+  "series": [
+    {
+      "name": "In place",
+      "points": [
+        {
+          "label": "Setup instructions",
+          "value": 55.1,
+          "of": 1599
+        },
+        {
+          "label": "Database changes saved",
+          "value": 77.9,
+          "of": 912
+        },
+        {
+          "label": "Settings listed",
+          "value": 27.5,
+          "of": 1600
+        },
+        {
+          "label": "Exact versions pinned",
+          "value": 98.3,
+          "of": 1591
+        },
+        {
+          "label": "Server functions saved",
+          "value": 97.3,
+          "of": 515
+        },
+        {
+          "label": "Tests present",
+          "value": 46.8,
+          "of": 1600
+        },
+        {
+          "label": "Licence stated",
+          "value": 12.3,
+          "of": 1600
+        }
+      ]
+    }
+  ]
+}

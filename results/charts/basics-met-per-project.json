@@ -1,0 +1,45 @@
+{
+  "title": "How many of the seven handover basics one project holds",
+  "subtitle": "Public AI-built apps, 1600 repositories",
+  "unit": "number of repositories",
+  "note": "Checks that do not apply to a project count as not held, so a project where two checks do not apply can appear no higher than five. The number of checks that applied is in totals.json as checksApplicableCounts.",
+  "series": [
+    {
+      "name": "Repositories",
+      "points": [
+        {
+          "label": "0",
+          "value": 1
+        },
+        {
+          "label": "1",
+          "value": 176
+        },
+        {
+          "label": "2",
+          "value": 407
+        },
+        {
+          "label": "3",
+          "value": 407
+        },
+        {
+          "label": "4",
+          "value": 320
+        },
+        {
+          "label": "5",
+          "value": 196
+        },
+        {
+          "label": "6",
+          "value": 81
+        },
+        {
+          "label": "7",
+          "value": 12
+        }
+      ]
+    }
+  ]
+}

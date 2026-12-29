@@ -1,0 +1,479 @@
+{
+  "study": "Handover basics in public AI-built apps",
+  "runDate": "2026-12-29",
+  "methodVersion": "1.0.0",
+  "methodFingerprint": "3a93571461aa",
+  "pilot": false,
+  "sample": {
+    "total": 1600,
+    "byPlatform": {
+      "lovable": 1148,
+      "bolt": 452
+    },
+    "minimumForPlatformSplit": 300,
+    "platformSplitPublishable": true,
+    "eligibilityWindowMonths": 12,
+    "minimumSourceFiles": 8
+  },
+  "sensitivityToMinimumSourceFiles": {
+    "4": {
+      "repositories": 1624,
+      "setupInstructionsPercentMet": 55.1
+    },
+    "8": {
+      "repositories": 1600,
+      "setupInstructionsPercentMet": 55.1
+    },
+    "16": {
+      "repositories": 1559,
+      "setupInstructionsPercentMet": 54.9
+    },
+    "24": {
+      "repositories": 1402,
+      "setupInstructionsPercentMet": 56.1
+    }
+  },
+  "notTested": [
+    "A working rebuild. Showing it would mean building each project, which was out of scope."
+  ],
+  "checkDefinitions": [
+    {
+      "id": "setup-instructions",
+      "number": 1,
+      "title": "Setup instructions",
+      "plain": "Written setup instructions, not just the starter template",
+      "checklistItem": "A manual"
+    },
+    {
+      "id": "database-migrations",
+      "number": 2,
+      "title": "Database changes saved",
+      "plain": "Database changes saved as migration files",
+      "checklistItem": "Data"
+    },
+    {
+      "id": "settings-listed",
+      "number": 3,
+      "title": "Settings listed",
+      "plain": "An example settings file listing what the app needs",
+      "checklistItem": "Keys and secrets"
+    },
+    {
+      "id": "versions-pinned",
+      "number": 4,
+      "title": "Exact versions pinned",
+      "plain": "A lock file fixing exact dependency versions",
+      "checklistItem": "Code"
+    },
+    {
+      "id": "server-functions",
+      "number": 5,
+      "title": "Server functions saved",
+      "plain": "Server function code kept in the project",
+      "checklistItem": "Code"
+    },
+    {
+      "id": "tests-present",
+      "number": 6,
+      "title": "Tests present",
+      "plain": "At least one test",
+      "checklistItem": "Code"
+    },
+    {
+      "id": "licence-stated",
+      "number": 7,
+      "title": "Licence stated",
+      "plain": "A licence file stating the terms of use",
+      "checklistItem": "Accounts and ownership"
+    }
+  ],
+  "overall": {
+    "repositories": 1600,
+    "checks": {
+      "setup-instructions": {
+        "met": 881,
+        "notMet": 718,
+        "notApplicable": 0,
+        "errors": 1,
+        "applicable": 1599,
+        "percentMet": 55.1,
+        "percentNotMet": 44.9
+      },
+      "database-migrations": {
+        "met": 710,
+        "notMet": 202,
+        "notApplicable": 688,
+        "errors": 0,
+        "applicable": 912,
+        "percentMet": 77.9,
+        "percentNotMet": 22.1
+      },
+      "settings-listed": {
+        "met": 440,
+        "notMet": 1160,
+        "notApplicable": 0,
+        "errors": 0,
+        "applicable": 1600,
+        "percentMet": 27.5,
+        "percentNotMet": 72.5
+      },
+      "versions-pinned": {
+        "met": 1564,
+        "notMet": 27,
+        "notApplicable": 9,
+        "errors": 0,
+        "applicable": 1591,
+        "percentMet": 98.3,
+        "percentNotMet": 1.7
+      },
+      "server-functions": {
+        "met": 501,
+        "notMet": 14,
+        "notApplicable": 1085,
+        "errors": 0,
+        "applicable": 515,
+        "percentMet": 97.3,
+        "percentNotMet": 2.7
+      },
+      "tests-present": {
+        "met": 748,
+        "notMet": 852,
+        "notApplicable": 0,
+        "errors": 0,
+        "applicable": 1600,
+        "percentMet": 46.8,
+        "percentNotMet": 53.3
+      },
+      "licence-stated": {
+        "met": 197,
+        "notMet": 1403,
+        "notApplicable": 0,
+        "errors": 0,
+        "applicable": 1600,
+        "percentMet": 12.3,
+        "percentNotMet": 87.7
+      }
+    },
+    "basicsMetCounts": {
+      "0": 1,
+      "1": 176,
+      "2": 407,
+      "3": 407,
+      "4": 320,
+      "5": 196,
+      "6": 81,
+      "7": 12
+    },
+    "checksApplicableCounts": {
+      "4": 9,
+      "5": 679,
+      "6": 398,
+      "7": 514
+    },
+    "excludedFromAnalysis": {
+      "tooSmall": 28,
+      "truncatedTree": 0
+    }
+  },
+  "byPlatform": {
+    "lovable": {
+      "name": "Lovable",
+      "repositories": 1148,
+      "checks": {
+        "setup-instructions": {
+          "met": 631,
+          "notMet": 516,
+          "notApplicable": 0,
+          "errors": 1,
+          "applicable": 1147,
+          "percentMet": 55,
+          "percentNotMet": 45
+        },
+        "database-migrations": {
+          "met": 431,
+          "notMet": 128,
+          "notApplicable": 589,
+          "errors": 0,
+          "applicable": 559,
+          "percentMet": 77.1,
+          "percentNotMet": 22.9
+        },
+        "settings-listed": {
+          "met": 245,
+          "notMet": 903,
+          "notApplicable": 0,
+          "errors": 0,
+          "applicable": 1148,
+          "percentMet": 21.3,
+          "percentNotMet": 78.7
+        },
+        "versions-pinned": {
+          "met": 1134,
+          "notMet": 14,
+          "notApplicable": 0,
+          "errors": 0,
+          "applicable": 1148,
+          "percentMet": 98.8,
+          "percentNotMet": 1.2
+        },
+        "server-functions": {
+          "met": 350,
+          "notMet": 10,
+          "notApplicable": 788,
+          "errors": 0,
+          "applicable": 360,
+          "percentMet": 97.2,
+          "percentNotMet": 2.8
+        },
+        "tests-present": {
+          "met": 599,
+          "notMet": 549,
+          "notApplicable": 0,
+          "errors": 0,
+          "applicable": 1148,
+          "percentMet": 52.2,
+          "percentNotMet": 47.8
+        },
+        "licence-stated": {
+          "met": 145,
+          "notMet": 1003,
+          "notApplicable": 0,
+          "errors": 0,
+          "applicable": 1148,
+          "percentMet": 12.6,
+          "percentNotMet": 87.4
+        }
+      },
+      "basicsMetCounts": {
+        "0": 1,
+        "1": 131,
+        "2": 313,
+        "3": 285,
+        "4": 237,
+        "5": 118,
+        "6": 56,
+        "7": 7
+      },
+      "checksApplicableCounts": {
+        "5": 589,
+        "6": 200,
+        "7": 359
+      },
+      "excludedFromAnalysis": {
+        "tooSmall": 9,
+        "truncatedTree": 0
+      }
+    },
+    "bolt": {
+      "name": "Bolt",
+      "repositories": 452,
+      "checks": {
+        "setup-instructions": {
+          "met": 250,
+          "notMet": 202,
+          "notApplicable": 0,
+          "errors": 0,
+          "applicable": 452,
+          "percentMet": 55.3,
+          "percentNotMet": 44.7
+        },
+        "database-migrations": {
+          "met": 279,
+          "notMet": 74,
+          "notApplicable": 99,
+          "errors": 0,
+          "applicable": 353,
+          "percentMet": 79,
+          "percentNotMet": 21
+        },
+        "settings-listed": {
+          "met": 195,
+          "notMet": 257,
+          "notApplicable": 0,
+          "errors": 0,
+          "applicable": 452,
+          "percentMet": 43.1,
+          "percentNotMet": 56.9
+        },
+        "versions-pinned": {
+          "met": 430,
+          "notMet": 13,
+          "notApplicable": 9,
+          "errors": 0,
+          "applicable": 443,
+          "percentMet": 97.1,
+          "percentNotMet": 2.9
+        },
+        "server-functions": {
+          "met": 151,
+          "notMet": 4,
+          "notApplicable": 297,
+          "errors": 0,
+          "applicable": 155,
+          "percentMet": 97.4,
+          "percentNotMet": 2.6
+        },
+        "tests-present": {
+          "met": 149,
+          "notMet": 303,
+          "notApplicable": 0,
+          "errors": 0,
+          "applicable": 452,
+          "percentMet": 33,
+          "percentNotMet": 67
+        },
+        "licence-stated": {
+          "met": 52,
+          "notMet": 400,
+          "notApplicable": 0,
+          "errors": 0,
+          "applicable": 452,
+          "percentMet": 11.5,
+          "percentNotMet": 88.5
+        }
+      },
+      "basicsMetCounts": {
+        "1": 45,
+        "2": 94,
+        "3": 122,
+        "4": 83,
+        "5": 78,
+        "6": 25,
+        "7": 5
+      },
+      "checksApplicableCounts": {
+        "4": 9,
+        "5": 90,
+        "6": 198,
+        "7": 155
+      },
+      "excludedFromAnalysis": {
+        "tooSmall": 19,
+        "truncatedTree": 0
+      }
+    }
+  },
+  "collection": {
+    "lovable": {
+      "searchIndexMatches": 74813,
+      "candidatesDrawn": 2460,
+      "eligibilityRejections": {
+        "stale": 1075,
+        "template": 13
+      },
+      "droppedUnconfirmedMarker": 215,
+      "collected": 1157,
+      "strataCounts": [
+        {
+          "size": "<1200",
+          "matches": 264
+        },
+        {
+          "size": "1200..1600",
+          "matches": 306
+        },
+        {
+          "size": "1600..1800",
+          "matches": 161
+        },
+        {
+          "size": "1800..2000",
+          "matches": 115
+        },
+        {
+          "size": "2000..2200",
+          "matches": 105
+        },
+        {
+          "size": "2200..2400",
+          "matches": 111
+        },
+        {
+          "size": "2400..2600",
+          "matches": 236
+        },
+        {
+          "size": "2600..2800",
+          "matches": 22496
+        },
+        {
+          "size": "2800..3000",
+          "matches": 26560
+        },
+        {
+          "size": "3000..3200",
+          "matches": 13920
+        },
+        {
+          "size": "3200..3400",
+          "matches": 4768
+        },
+        {
+          "size": "3400..3600",
+          "matches": 2348
+        },
+        {
+          "size": "3600..4000",
+          "matches": 1764
+        },
+        {
+          "size": "4000..5000",
+          "matches": 1182
+        },
+        {
+          "size": "5000..6000",
+          "matches": 262
+        },
+        {
+          "size": ">6000",
+          "matches": 215
+        }
+      ]
+    },
+    "bolt": {
+      "searchIndexMatches": 9193,
+      "candidatesDrawn": 1681,
+      "eligibilityRejections": {
+        "stale": 1020,
+        "template": 32,
+        "archived": 1
+      },
+      "droppedUnconfirmedMarker": 157,
+      "collected": 471,
+      "strataCounts": [
+        {
+          "size": "<100",
+          "matches": 387
+        },
+        {
+          "size": "100..200",
+          "matches": 158
+        },
+        {
+          "size": "200..400",
+          "matches": 353
+        },
+        {
+          "size": "400..800",
+          "matches": 559
+        },
+        {
+          "size": "800..1600",
+          "matches": 1814
+        },
+        {
+          "size": "1600..3200",
+          "matches": 2384
+        },
+        {
+          "size": "3200..6400",
+          "matches": 2052
+        },
+        {
+          "size": ">6400",
+          "matches": 1486
+        }
+      ]
+    }
+  }
+}

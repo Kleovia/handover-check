@@ -1,0 +1,74 @@
+{
+  "title": "How often each handover basic is in place, by platform",
+  "unit": "percent of repositories where the check applies",
+  "series": [
+    {
+      "name": "Lovable",
+      "of": 1148,
+      "points": [
+        {
+          "label": "Setup instructions",
+          "value": 55
+        },
+        {
+          "label": "Database changes saved",
+          "value": 77.1
+        },
+        {
+          "label": "Settings listed",
+          "value": 21.3
+        },
+        {
+          "label": "Exact versions pinned",
+          "value": 98.8
+        },
+        {
+          "label": "Server functions saved",
+          "value": 97.2
+        },
+        {
+          "label": "Tests present",
+          "value": 52.2
+        },
+        {
+          "label": "Licence stated",
+          "value": 12.6
+        }
+      ]
+    },
+    {
+      "name": "Bolt",
+      "of": 452,
+      "points": [
+        {
+          "label": "Setup instructions",
+          "value": 55.3
+        },
+        {
+          "label": "Database changes saved",
+          "value": 79
+        },
+        {
+          "label": "Settings listed",
+          "value": 43.1
+        },
+        {
+          "label": "Exact versions pinned",
+          "value": 97.1
+        },
+        {
+          "label": "Server functions saved",
+          "value": 97.4
+        },
+        {
+          "label": "Tests present",
+          "value": 33
+        },
+        {
+          "label": "Licence stated",
+          "value": 11.5
+        }
+      ]
+    }
+  ]
+}

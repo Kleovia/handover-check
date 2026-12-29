@@ -1,0 +1,20 @@
+{
+  "title": "Setup instructions beyond the starter template",
+  "subtitle": "Public AI-built apps, 1599 repositories",
+  "unit": "number of repositories",
+  "series": [
+    {
+      "name": "Repositories",
+      "points": [
+        {
+          "label": "Has written setup instructions",
+          "value": 881
+        },
+        {
+          "label": "Starter template only, or no README",
+          "value": 718
+        }
+      ]
+    }
+  ]
+}

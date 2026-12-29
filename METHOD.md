@@ -9,6 +9,29 @@ How the handover basics study was run, precisely enough to repeat it.
   scraping. Rate limits are respected per endpoint and the collector backs off
   when a limit response comes back.
 
+## What this run produced
+
+Run on 29 December 2026, method version 1.0.0.
+
+| | Lovable | Bolt | Total |
+| --- | --- | --- | --- |
+| Candidates drawn from the search index | 2,460 | 1,681 | 4,141 |
+| Passed eligibility | 1,372 | 628 | 2,000 |
+| Confirmed as built with the platform | 1,157 | 471 | 1,628 |
+| Analysed, after the real-app threshold | 1,148 | 452 | 1,600 |
+
+2,282 API requests, none of which met a rate limit. Dropped at eligibility:
+1,075 Lovable and 1,020 Bolt not pushed to in the last 12 months, 13 and 32
+templates, and 1 archived.
+
+**Bolt fell short of the 1,000 aim, at 452.** The frame was drawn 4.5 times
+deeper than the target and still returned only 1,681 unique candidates, of which
+628 were eligible: fewer of Bolt's public repositories have been pushed to in the
+last 12 months. Because 452 is above the 300 the brief sets as the threshold for
+publishing the platform split, the split is published, with the wider margin of
+error that a smaller sample carries stated in the report: about 5 percentage
+points either way for Bolt, against about 3 for Lovable.
+
 ## What is published and what is not
 
 Totals only. No repository name, owner name, URL or any other detail that could
@@ -114,9 +137,11 @@ code. Without that exclusion a bare starter counts as roughly fifty files and
 would pass as a real app.
 
 The eight-file threshold is applied in `study/analyse.js` rather than during
-collection, so it can be changed without fetching anything again. `results/
-totals.json` reports the headline at thresholds of 4, 8, 16 and 24 files so the
-effect of the choice is visible.
+collection, so it can be changed without fetching anything again. `results/totals.json` reports the headline at thresholds of 4, 8, 16 and 24
+files so the effect of the choice is visible. In this run the choice barely
+mattered: the setup-instructions figure was 55.1% at a threshold of 4 files,
+55.1% at 8, 54.9% at 16 and 56.1% at 24, while the sample fell from 1,624 to
+1,402. The threshold of 8 excluded 28 repositories.
 
 A repository whose file listing the host cut short is dropped, because every
 path-based check would be unreliable for it.
@@ -206,6 +231,15 @@ unmistakably the Lovable starter, six scored 0 to 5 novel words and the seventh
 scored 45, having had a real paragraph added to it. READMEs that were not
 starters had a median of 213 novel words. The threshold of 40 words sits in the
 gap between the two, not inside either.
+
+*Bolt ships no standard README, and that matters here.* Of 375 Bolt
+repositories with a README, 4 were the Vite starter README, and the most common
+single line appeared in 6% of them. Lovable's template, by contrast, appears in
+30% to 36%. So there is no Bolt starter template being missed by the
+fingerprint; there is almost nothing there to miss. The same rule is applied to
+both platforms, but subtracting template text only has material effect on
+Lovable. A Bolt repository passes or not on whether it has a README with 40
+words in it at all, and 96 of 471 Bolt repositories had no README.
 
 *What this check does not say.* It measures whether a README says more than the
 starter template, which is what the check is defined as. A README can pass by
@@ -312,7 +346,16 @@ node study/collect.js           # the full run, writing to private/
 node study/derive-templates.js  # freeze the starter-README fingerprint
 node study/analyse.js           # totals -> results/
 node study/verify-privacy.js    # prove results/ holds nothing identifying
+node study/check-numbers.js    # every figure in the draft matches the totals
+node study/check-wording.js    # the draft keeps to the brief's wording rules
 ```
+
+`check-numbers.js` recomputes every figure the draft states from
+`results/totals.json` and compares them. A figure that was mistyped, or that was
+right for an earlier run and never updated, is the easiest thing to publish by
+mistake and the hardest to catch by eye; one such error was caught this way in
+this run. `check-wording.js` holds the draft to the wording rules that a machine
+can hold it to.
 
 A fine-grained token with **Public repositories (read-only)** is enough. The
 token is read from `.env`, which git ignores, and is never printed or logged.

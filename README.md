@@ -100,6 +100,13 @@ The study counts the same seven basics across public repositories built with
 Lovable and with Bolt, and publishes totals only — never a repository name,
 owner, URL or anything else that could identify a project.
 
+The first run, on 29 December 2026, covered 1,600 public repositories: 1,148
+built with Lovable and 452 built with Bolt. Of those, 27.5% had an example
+settings file, 55.1% had setup instructions beyond the starter template, and
+46.8% had at least one test. The totals are in
+[`results/totals.json`](results/totals.json) and the limits of what they can
+support are set out in [`METHOD.md`](METHOD.md).
+
 ```sh
 cp .env.example .env          # then put a GitHub token in .env
 node study/collect.js --pilot # ~50 repositories per platform, to verify markers

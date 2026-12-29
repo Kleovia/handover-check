@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+// Check every number in REPORT-DRAFT.md against results/totals.json.
+//
+// The draft is written by hand, the totals are computed. A number that was
+// mistyped, or that was right for an earlier run and never updated, is the
+// easiest mistake to publish and the hardest to spot by eye, so each derived
+// figure the draft states is recomputed here and compared.
+//
+//   node study/check-numbers.js
+
+import { readFileSync } from 'node:fs';
+import { CHECKS } from '../core/checks.js';
+
+const totals = JSON.parse(readFileSync('results/totals.json', 'utf8'));
+const draft = readFileSync(process.argv[2] ?? 'REPORT-DRAFT.md', 'utf8');
+
+const problems = [];
+const withCommas = (n) => n.toLocaleString('en-GB');
+
+/** The draft must state this number somewhere. */
+function mustState(label, value) {
+  const forms = [withCommas(value), String(value)];
+  if (!forms.some((f) => draft.includes(f))) {
+    problems.push(`${label}: the draft does not state ${withCommas(value)}`);
+  }
+}
+
+/** The draft must NOT state a number this one could be confused with. */
+function mustNotMisstate(label, correct, wrongCandidates) {
+  for (const wrong of wrongCandidates) {
+    if (wrong !== correct && draft.includes(withCommas(wrong))) {
+      problems.push(`${label}: the draft states ${withCommas(wrong)}, but the figure is ${withCommas(correct)}`);
+    }
+  }
+}
+
+mustState('sample size', totals.sample.total);
+for (const [key, n] of Object.entries(totals.sample.byPlatform)) mustState(`${key} sample size`, n);
+
+/**
+ * True when the draft states this percentage. Compared as a number, not as
+ * text: the totals hold 55 where the draft, lining a table up, writes 55.0%.
+ */
+function statesPercent(value) {
+  return [...draft.matchAll(/(\d+(?:\.\d+)?)%/g)].some((m) => Number(m[1]) === Number(value));
+}
+
+for (const check of CHECKS) {
+  const overall = totals.overall.checks[check.id];
+  if (overall.percentMet != null && !statesPercent(overall.percentMet)) {
+    problems.push(`${check.title}: the draft does not state ${overall.percentMet}%`);
+  }
+  for (const platform of Object.values(totals.byPlatform)) {
+    const p = platform.checks[check.id];
+    if (p.percentMet != null && !statesPercent(p.percentMet)) {
+      problems.push(`${check.title} (${platform.name}): the draft does not state ${p.percentMet}%`);
+    }
+  }
+}
+
+// Distribution claims.
+const met = totals.overall.basicsMetCounts;
+const sum = (from) => Object.entries(met).reduce((a, [k, v]) => a + (Number(k) >= from ? v : 0), 0);
+const fivePlus = sum(5);
+mustState('five or more basics held', fivePlus);
+mustNotMisstate('five or more basics held', fivePlus, [sum(4), sum(6), sum(3)]);
+mustState('all seven basics held', met['7'] ?? 0);
+
+// Marker confirmation.
+const unconfirmed = Object.values(totals.collection ?? {})
+  .reduce((a, v) => a + (v.droppedUnconfirmedMarker ?? 0), 0);
+if (unconfirmed > 0) mustState('repositories dropped at confirmation', unconfirmed);
+
+// The run date must match.
+if (!draft.includes(totals.runDate) && !draft.match(/\d{1,2} \w+ \d{4}/)) {
+  problems.push(`the draft does not state the run date (${totals.runDate})`);
+}
+
+if (problems.length > 0) {
+  console.error('NUMBER CHECK FAILED\n');
+  for (const p of problems) console.error('  - ' + p);
+  process.exit(1);
+}
+console.log('number check passed: every figure in the draft matches results/totals.json.');

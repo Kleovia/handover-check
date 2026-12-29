@@ -3,22 +3,20 @@
   "note": "Normalised lines that appear in platform starter READMEs. Derived by study/derive-templates.js from starter-anchored READMEs in the pilot sample, then frozen. Generic template text only; nothing identifying any repository.",
   "derivedFrom": {
     "anchoredReadmes": {
-      "lovable": 7,
-      "bolt": 2
+      "lovable": 411,
+      "bolt": 15
     },
-    "readmesSeen": 123,
+    "readmesSeen": 1495,
     "minShare": 0.2,
     "derivedOn": "2026-12-29"
   },
   "templateLines": [
     "welcome to your lovable project",
-    "how can i edit this code?",
     "there are several ways of editing your application.",
-    "simply visit the lovable project and start prompting.",
     "changes made via lovable will be committed automatically to this repo.",
     "use your preferred ide",
     "if you want to work locally using your own ide, you can clone this repo and push changes. pushed changes will also be reflected in lovable.",
-    "the only requirement is having node.js npm installed install with nvm",
+    "how can i edit this code?",
     "follow these steps:",
     "edit a file directly in github",
     "navigate to the desired file(s).",
@@ -31,12 +29,15 @@
     "click on new codespace to launch a new codespace environment.",
     "edit files directly within the codespace and commit and push your changes once you're done.",
     "what technologies are used for this project?",
+    "simply visit the lovable project and start prompting.",
+    "the only requirement is having node.js npm installed install with nvm",
     "how can i deploy this project?",
     "simply open lovable and click on share publish.",
     "this project is built with:",
+    "read more here: setting up a custom domain",
     "can i connect a custom domain to my lovable project?",
-    "yes, you can!",
     "to connect a domain, navigate to project settings domains and click connect domain.",
-    "read more here: setting up a custom domain"
+    "yes, you can!",
+    "todo: document your project here"
   ]
 }
