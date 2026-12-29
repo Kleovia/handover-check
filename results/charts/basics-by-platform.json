@@ -7,7 +7,7 @@
       "of": 1148,
       "points": [
         {
-          "label": "Setup instructions",
+          "label": "README goes beyond the starter template",
           "value": 55
         },
         {
@@ -28,7 +28,7 @@
         },
         {
           "label": "Tests present",
-          "value": 52.2
+          "value": 22.3
         },
         {
           "label": "Licence stated",
@@ -41,12 +41,12 @@
       "of": 452,
       "points": [
         {
-          "label": "Setup instructions",
+          "label": "README goes beyond the starter template",
           "value": 55.3
         },
         {
           "label": "Database changes saved",
-          "value": 79
+          "value": 78.2
         },
         {
           "label": "Settings listed",
@@ -62,7 +62,7 @@
         },
         {
           "label": "Tests present",
-          "value": 33
+          "value": 30.8
         },
         {
           "label": "Licence stated",

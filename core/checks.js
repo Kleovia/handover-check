@@ -90,13 +90,33 @@ const TEST_PATTERNS = [
 const PLACEHOLDER_TEST_SCRIPT =
   /^\s*echo\s+.{0,80}(no test|not specified|Error: no test)/i;
 
+// Files that match a test pattern but are not themselves tests.
+//
+// 1. Test harness and configuration: a setup file or a pytest conftest holds no
+//    test, it only prepares the runner.
+// 2. The scaffolded example test. Lovable creates src/test/example.test.ts in
+//    every project. 40 of 40 sampled from this run were byte-identical:
+//
+//        describe("example", () => { it("should pass", () => {
+//          expect(true).toBe(true); }); });
+//
+//    It asserts a constant and says nothing about the app, so counting it would
+//    credit 326 of the 602 projects that appeared to have tests with having
+//    none. A project that writes real tests into that exact file is not
+//    credited for them; a project that writes them anywhere else is.
+const NOT_A_TEST = [
+  /(^|\/)(setup|setupTests|setup-tests|test-setup|vitest\.setup|jest\.setup|conftest)\.(ts|tsx|js|jsx|mjs|cjs|py)$/i,
+  /(^|\/)[^/]*\.config\.(ts|js|mjs|cjs|json)$/i,
+  /(^|\/)src\/test\/example\.test\.(ts|tsx|js|jsx)$/i,
+];
+
 const LICENCE_RE = /^(licen[cs]e|copying|unlicen[cs]e)(\.(md|txt|rst))?$/i;
 
 // ---------------------------------------------------------------------------
 // The checks
 // ---------------------------------------------------------------------------
 
-async function checkSetupInstructions(index) {
+async function checkReadmeBeyondStarter(index) {
   const readmePath = index.rootPaths().find((p) => README_RE.test(p));
   if (!readmePath) {
     return { status: NOT_MET, detail: 'No README file at the top level of the project.' };
@@ -120,18 +140,34 @@ async function checkSetupInstructions(index) {
   };
 }
 
+/**
+ * Does this project use a database?
+ *
+ * Judged only from signals that exist whether or not migrations were saved:
+ * a dependency in the manifest, a Supabase project file other than a migration,
+ * a Prisma schema, or a Drizzle config. Deciding it from a `supabase/` path of
+ * any kind would include `supabase/migrations/` itself, which would make the
+ * question circular: a project would count as using a database *because* it
+ * saved migrations, so it could then only ever be recorded as having them.
+ */
+function usesDatabase(index, deps) {
+  if (DB_DEPS.some((d) => deps.has(d))) return 'a database package in the manifest';
+  if (index.some(/(^|\/)supabase\/(?!migrations\/)/i)) return 'Supabase project files';
+  if (index.some(/(^|\/)prisma\/schema\.prisma$/i)) return 'a Prisma schema';
+  if (index.some(/(^|\/)drizzle\.config\.(ts|js|mjs|cjs|json)$/i)) return 'a Drizzle config';
+  return null;
+}
+
 async function checkDatabaseMigrations(index, ctx) {
   const deps = ctx.dependencies;
-  const hasDbDep = DB_DEPS.some((d) => deps.has(d));
-  const hasDbDir = index.some(/(^|\/)(supabase|prisma|drizzle)\//i);
+  const dbSignal = usesDatabase(index, deps);
   const firebaseOnly =
-    !hasDbDir && (deps.has('firebase') || deps.has('firebase-admin')) &&
-    !DB_DEPS.some((d) => deps.has(d));
+    !dbSignal && (deps.has('firebase') || deps.has('firebase-admin'));
 
   if (firebaseOnly) {
     return { status: NA, detail: 'The project uses Firebase, which has no migration files to save.' };
   }
-  if (!hasDbDep && !hasDbDir) {
+  if (!dbSignal) {
     return { status: NA, detail: 'No sign of a database in this project.' };
   }
 
@@ -207,13 +243,19 @@ async function checkServerFunctions(index) {
 }
 
 async function checkTests(index, ctx) {
-  const testFiles = index.paths.filter((p) => TEST_PATTERNS.some((re) => re.test(p)));
+  const testFiles = index.paths.filter(
+    (p) => TEST_PATTERNS.some((re) => re.test(p)) && !NOT_A_TEST.some((re) => re.test(p))
+  );
   if (testFiles.length > 0) {
     return { status: MET, detail: `${testFiles.length} test file${testFiles.length === 1 ? '' : 's'} present.` };
   }
+
+  // A test command on its own is not enough. Every project in this run that had
+  // a command but no test file had nothing for the command to run: "vitest run"
+  // and "jest" against an empty project report success having tested nothing.
   const script = ctx.pkg?.scripts?.test;
   if (typeof script === 'string' && script.trim() && !PLACEHOLDER_TEST_SCRIPT.test(script)) {
-    return { status: MET, detail: 'A test command is set up in package.json.' };
+    return { status: NOT_MET, detail: 'A test command is set up, but there are no test files for it to run.' };
   }
   return { status: NOT_MET, detail: 'No test files and no test command.' };
 }
@@ -233,13 +275,13 @@ async function checkLicence(index) {
 
 export const CHECKS = [
   {
-    id: 'setup-instructions',
+    id: 'readme-beyond-starter',
     number: 1,
-    title: 'Setup instructions',
+    title: 'README goes beyond the starter template',
     checklistItem: 'A manual',
-    plain: 'Written setup instructions, not just the starter template',
-    tip: 'Replace the starter README with how to install, configure and run this app.',
-    run: checkSetupInstructions,
+    plain: 'A README that says more than the starter template',
+    tip: 'Replace the starter README with what this app is and how to install, configure and run it.',
+    run: checkReadmeBeyondStarter,
   },
   {
     id: 'database-migrations',

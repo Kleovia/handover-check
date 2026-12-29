@@ -25,11 +25,18 @@ function mustState(label, value) {
   }
 }
 
-/** The draft must NOT state a number this one could be confused with. */
-function mustNotMisstate(label, correct, wrongCandidates) {
-  for (const wrong of wrongCandidates) {
-    if (wrong !== correct && draft.includes(withCommas(wrong))) {
-      problems.push(`${label}: the draft states ${withCommas(wrong)}, but the figure is ${withCommas(correct)}`);
+/**
+ * The draft must not state, *in the sentence that makes this claim*, a number
+ * the claim could be confused with. Scoped to the sentence: the same digits
+ * are often a legitimate figure elsewhere, such as a check's denominator.
+ */
+function mustNotMisstate(label, correct, wrongCandidates, sentenceMatch) {
+  const sentences = draft.split(/(?<=[.!?])\s+/).filter((x) => sentenceMatch.test(x));
+  for (const sentence of sentences) {
+    for (const wrong of wrongCandidates) {
+      if (wrong !== correct && new RegExp(`\\b${withCommas(wrong)}\\b`).test(sentence)) {
+        problems.push(`${label}: the sentence "${sentence.trim().slice(0, 70)}..." states ${withCommas(wrong)}, but the figure is ${withCommas(correct)}`);
+      }
     }
   }
 }
@@ -63,7 +70,7 @@ const met = totals.overall.basicsMetCounts;
 const sum = (from) => Object.entries(met).reduce((a, [k, v]) => a + (Number(k) >= from ? v : 0), 0);
 const fivePlus = sum(5);
 mustState('five or more basics held', fivePlus);
-mustNotMisstate('five or more basics held', fivePlus, [sum(4), sum(6), sum(3)]);
+mustNotMisstate('five or more basics held', fivePlus, [sum(4), sum(6), sum(3)], /five or more/i);
 mustState('all seven basics held', met['7'] ?? 0);
 
 // Marker confirmation.

@@ -33,6 +33,17 @@ const SENSITIVITY_THRESHOLDS = [4, 8, 16, 24];
 
 const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10);
 
+/**
+ * Margin of error in percentage points, at 95% confidence.
+ *
+ * Taken at p = 0.5, which is the widest a proportion can be, so the figure
+ * holds for every check rather than only for the one it was computed from.
+ * No finite-population correction is applied: the number of public
+ * repositories built with either tool is not known, and leaving it out gives
+ * the more cautious, wider interval.
+ */
+const marginOfError = (n) => (n > 0 ? Math.round(1.96 * Math.sqrt(0.25 / n) * 10000) / 100 : null);
+
 function emptyTally() {
   const byCheck = {};
   for (const check of CHECKS) byCheck[check.id] = { met: 0, notMet: 0, notApplicable: 0, errors: 0 };
@@ -104,7 +115,7 @@ async function analysePlatform(platform, overall, sensitivity) {
       if (sourceCount < threshold) continue;
       const slot = (sensitivity[threshold] ??= { repositories: 0, setupMet: 0, setupApplicable: 0 });
       slot.repositories += 1;
-      const setup = results.find((r) => r.id === 'setup-instructions');
+      const setup = results.find((r) => r.id === 'readme-beyond-starter');
       if (setup.status === MET) slot.setupMet += 1;
       if (setup.status === MET || setup.status === NOT_MET) slot.setupApplicable += 1;
     }
@@ -145,10 +156,15 @@ async function main() {
       eligibilityWindowMonths: runMeta.monthsEligible ?? 12,
       minimumSourceFiles: MIN_SOURCE_FILES,
     },
+    marginOfErrorPercentagePoints: {
+      note: 'At 95% confidence, taken at p = 0.5 so the figure holds for every check. A difference smaller than these is not a difference.',
+      overall: marginOfError(overall.repos),
+      byPlatform: Object.fromEntries(Object.entries(byPlatform).map(([k, v]) => [k, marginOfError(v.repos)])),
+    },
     sensitivityToMinimumSourceFiles: Object.fromEntries(
       Object.entries(sensitivity).map(([threshold, s]) => [threshold, {
         repositories: s.repositories,
-        setupInstructionsPercentMet: pct(s.setupMet, s.setupApplicable),
+        readmeBeyondStarterPercentMet: pct(s.setupMet, s.setupApplicable),
       }])
     ),
     notTested: [
@@ -238,15 +254,15 @@ function writeCharts(totals, splitPublishable) {
   }, null, 2) + '\n');
 
   // 4. The headline, as a single pair.
-  const setup = totals.overall.checks['setup-instructions'];
-  writeFileSync(join(dir, 'setup-instructions.json'), JSON.stringify({
-    title: 'Setup instructions beyond the starter template',
+  const setup = totals.overall.checks['readme-beyond-starter'];
+  writeFileSync(join(dir, 'readme-beyond-starter.json'), JSON.stringify({
+    title: 'READMEs that go beyond the starter template',
     subtitle: `Public AI-built apps, ${setup.applicable} repositories`,
     unit: 'number of repositories',
     series: [{
       name: 'Repositories',
       points: [
-        { label: 'Has written setup instructions', value: setup.met },
+        { label: 'Says more than the starter template', value: setup.met },
         { label: 'Starter template only, or no README', value: setup.notMet },
       ],
     }],

@@ -24,6 +24,13 @@ Run on 29 December 2026, method version 1.0.0.
 1,075 Lovable and 1,020 Bolt not pushed to in the last 12 months, 13 and 32
 templates, and 1 archived.
 
+At 95% confidence, computed at the point where a proportion is widest so that
+it holds for every check, a figure from the whole sample is accurate to within
+**2.45 percentage points**, a Lovable figure to within **2.89 points**, and a
+Bolt figure to within **4.61 points**. No finite-population correction is
+applied: the number of public repositories built with either tool is unknown,
+and leaving it out gives the wider, more cautious interval.
+
 **Bolt fell short of the 1,000 aim, at 452.** The frame was drawn 4.5 times
 deeper than the target and still returned only 1,681 unique candidates, of which
 628 were eligible: fewer of Bolt's public repositories have been pushed to in the
@@ -139,7 +146,7 @@ would pass as a real app.
 The eight-file threshold is applied in `study/analyse.js` rather than during
 collection, so it can be changed without fetching anything again. `results/totals.json` reports the headline at thresholds of 4, 8, 16 and 24
 files so the effect of the choice is visible. In this run the choice barely
-mattered: the setup-instructions figure was 55.1% at a threshold of 4 files,
+mattered: the README-beyond-starter figure was 55.1% at a threshold of 4 files,
 55.1% at 8, 54.9% at 16 and 56.1% at 24, while the sample fell from 1,624 to
 1,402. The threshold of 8 excluded 28 repositories.
 
@@ -204,7 +211,7 @@ A check that could not be completed is recorded as an **error**, separately from
 "not met", so a fault in the collector can never be published as a missing
 basic. Error counts appear in `results/totals.json`.
 
-### 1. Setup instructions — *a manual*
+### 1. README goes beyond the starter template — *a manual*
 
 **Met when** a README exists at the top level of the repository and contains at
 least **40 words that are not part of a recognised starter template**.
@@ -241,10 +248,10 @@ both platforms, but subtracting template text only has material effect on
 Lovable. A Bolt repository passes or not on whether it has a README with 40
 words in it at all, and 96 of 471 Bolt repositories had no README.
 
-*What this check does not say.* It measures whether a README says more than the
-starter template, which is what the check is defined as. A README can pass by
-describing the project without giving install steps. The report does not claim
-more than the check measures.
+*Why it is named this way.* It was first called "setup instructions", which
+claims more than it measures: a README can say a great deal about a project
+without telling anyone how to install it. The check is named for what it
+actually tests, and the report does not claim more than that.
 
 ### 2. Database changes saved — *data*
 
@@ -264,7 +271,16 @@ save.
 project with no database at all cannot save database changes, and counting it as
 missing them would overstate the finding. It is counted as not applicable
 instead, and the applicable count is published so the denominator is visible.
-**This is a judgement worth confirming.**
+
+*Whether a project uses a database is decided independently of its migrations.*
+The signals are a database package in the manifest, a Supabase project file that
+is **not** a migration, a Prisma schema, or a Drizzle config. An earlier version
+of this check accepted a `supabase/` path of any kind, which included
+`supabase/migrations/` itself. That made the question circular: a project
+counted as using a database *because* it had saved migrations, so it could then
+only ever be recorded as having them. Ten repositories in this run were
+applicable on that basis alone, each of them necessarily a pass, and the fix
+removed them from the denominator. The figure moved from 77.9% to 77.5%.
 
 A Prisma schema with no migrations folder is **not met**: a schema records the
 shape wanted, not the steps to get a database there.
@@ -277,6 +293,21 @@ shape wanted, not the steps to get a database there.
 
 Judged by file name only. The file is never opened. A real `.env` does not count
 and is never read.
+
+*Whether the missing file is a gap or a design choice was tested, not assumed.*
+Lovable generates `src/integrations/supabase/client.ts`, which holds a project's
+connection to its database; 40.8% of Lovable repositories in the sample have it,
+against 1.5% of Bolt's. It was suggested that such projects write their address
+and public key straight into that file and so need no example settings file.
+Sixty repositories that have the file and no example settings file were sampled
+and the file read. In 11 the values were written into the file, so those apps do
+run with nothing supplied. In the other 49 the file reads its settings from the
+environment, so the settings must be supplied and nothing in the project records
+what they are. The suggestion holds for about one project in five of those
+looked at, not for most, and the report says so in those terms.
+
+Only the shape of the file was recorded — whether values are inline or read from
+the environment. No value was logged, stored or published.
 
 ### 4. Exact versions pinned — *code*
 
@@ -321,6 +352,34 @@ Test files are recognised as `*.test.*` and `*.spec.*`, anything under
 
 The placeholder script npm writes by default, `echo "Error: no test specified"
 && exit 1`, is **not met**: it runs no tests.
+
+Three kinds of file match a test pattern without being a test, and none of them
+count.
+
+1. **Test harness and configuration.** A `setup.ts`, `vitest.setup.ts` or a
+   pytest `conftest.py` prepares the runner and holds no test.
+2. **The scaffolded example test.** Lovable creates `src/test/example.test.ts`
+   in projects it generates. Forty of these files were read from this run's
+   sample and all forty were identical:
+
+   ```js
+   describe("example", () => { it("should pass", () => { expect(true).toBe(true); }); });
+   ```
+
+   It asserts a constant and says nothing about the app. Counting it would have
+   recorded 326 of the 602 Lovable projects that appeared to have tests as
+   having them when what they have is the file they were given. A project that
+   writes real tests into that exact file is not credited for them; a project
+   that writes them anywhere else is.
+3. **A test command with nothing to run.** A command alone is no longer enough.
+   Twenty-eight projects, 19 Lovable and 9 Bolt, had a command such as
+   `vitest run`, `jest` or `craco test` but no test file anywhere; each was
+   checked and none had tests in an unusual place. Such a command reports
+   success having tested nothing.
+
+This is stricter than the brief's wording, which asks for "at least one test
+file or test script". The evidence above is why. With the looser rule the figure
+reads 46.8%; with this one it reads 24.7%, and the report states both.
 
 ### 7. Licence stated — *accounts and ownership, informational*
 

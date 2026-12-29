@@ -10,20 +10,20 @@ async function statusOf(files, id, opts) {
   return results.find((r) => r.id === id);
 }
 
-// --- check 1: setup instructions ------------------------------------------
+// --- check 1: README beyond the starter template ------------------------------------------
 
 test('check 1: no README is not met', async () => {
-  const r = await statusOf({ 'package.json': pkg() }, 'setup-instructions');
+  const r = await statusOf({ 'package.json': pkg() }, 'readme-beyond-starter');
   assert.equal(r.status, NOT_MET);
 });
 
 test('check 1: a hand-written README is met', async () => {
-  const r = await statusOf({ 'README.md': WRITTEN_README }, 'setup-instructions');
+  const r = await statusOf({ 'README.md': WRITTEN_README }, 'readme-beyond-starter');
   assert.equal(r.status, MET);
 });
 
 test('check 1: a README nested in a subfolder does not count', async () => {
-  const r = await statusOf({ 'docs/README.md': WRITTEN_README }, 'setup-instructions');
+  const r = await statusOf({ 'docs/README.md': WRITTEN_README }, 'readme-beyond-starter');
   assert.equal(r.status, NOT_MET);
 });
 
@@ -124,9 +124,45 @@ test('check 6: a test file is met', async () => {
   assert.equal(r.status, MET);
 });
 
-test('check 6: a real test script is met', async () => {
+test('check 6: a test command with no test files is not met', async () => {
+  // "vitest run" against a project with no tests reports success having tested
+  // nothing. Every project in the first run that had a command but no test file
+  // was in exactly this state.
   const r = await statusOf({ 'package.json': pkg({ scripts: { test: 'vitest run' } }) }, 'tests-present');
+  assert.equal(r.status, NOT_MET);
+  assert.match(r.detail, /no test files for it to run/);
+});
+
+test('check 6: a test command with a test file is met', async () => {
+  const r = await statusOf({
+    'package.json': pkg({ scripts: { test: 'vitest run' } }),
+    'src/lib/total.test.ts': 'test()',
+  }, 'tests-present');
   assert.equal(r.status, MET);
+});
+
+test('check 6: the scaffolded example test does not count', async () => {
+  // Lovable writes src/test/example.test.ts into every project; 40 of 40
+  // sampled asserted only that true is true.
+  const r = await statusOf({
+    'package.json': pkg({ scripts: { test: 'vitest run' } }),
+    'src/test/example.test.ts': 'expect(true).toBe(true)',
+    'src/test/setup.ts': 'import "@testing-library/jest-dom"',
+  }, 'tests-present');
+  assert.equal(r.status, NOT_MET);
+});
+
+test('check 6: a real test alongside the scaffold still counts', async () => {
+  const r = await statusOf({
+    'src/test/example.test.ts': 'expect(true).toBe(true)',
+    'src/lib/invoice.test.ts': 'test("totals", () => {})',
+  }, 'tests-present');
+  assert.equal(r.status, MET);
+});
+
+test('check 6: a test harness file is not a test', async () => {
+  const r = await statusOf({ 'src/test/setup.ts': 'import "@testing-library/jest-dom"' }, 'tests-present');
+  assert.equal(r.status, NOT_MET);
 });
 
 test('check 6: the placeholder test script is not met', async () => {
@@ -184,8 +220,36 @@ test('a check that throws is an error, never a missing basic', async () => {
   const broken = new MemoryFileIndex({ 'README.md': 'x' });
   broken.readText = async () => { throw new Error('read failed'); };
   const { results, applicable } = await runChecks(broken);
-  const setup = results.find((r) => r.id === 'setup-instructions');
+  const setup = results.find((r) => r.id === 'readme-beyond-starter');
   assert.equal(setup.status, ERROR);
   assert.ok(!results.some((r) => r.status === ERROR && r.status === NOT_MET));
   assert.ok(applicable < 7);
+});
+
+// --- check 2: applicability must not depend on the migrations folder --------
+
+test('check 2: migrations alone do not make the check apply', async () => {
+  // No database package and no other database file: a bare migrations folder
+  // must not make this project count as using a database, or the check would
+  // only ever record projects that already saved migrations.
+  const r = await statusOf({
+    'package.json': pkg({ dependencies: { react: '^18' } }),
+    'supabase/migrations/20260101_init.sql': 'create table t();',
+  }, 'database-migrations');
+  assert.equal(r.status, NA);
+});
+
+test('check 2: a Supabase project file other than a migration makes it apply', async () => {
+  const r = await statusOf({
+    'package.json': pkg({ dependencies: { react: '^18' } }),
+    'supabase/config.toml': 'project_id = "x"',
+  }, 'database-migrations');
+  assert.equal(r.status, NOT_MET);
+});
+
+test('check 2: a database package alone makes it apply', async () => {
+  const r = await statusOf({
+    'package.json': pkg({ dependencies: { '@supabase/supabase-js': '^2' } }),
+  }, 'database-migrations');
+  assert.equal(r.status, NOT_MET);
 });

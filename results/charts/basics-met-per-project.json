@@ -9,35 +9,35 @@
       "points": [
         {
           "label": "0",
-          "value": 1
+          "value": 2
         },
         {
           "label": "1",
-          "value": 176
+          "value": 287
         },
         {
           "label": "2",
-          "value": 407
+          "value": 385
         },
         {
           "label": "3",
-          "value": 407
+          "value": 411
         },
         {
           "label": "4",
-          "value": 320
+          "value": 278
         },
         {
           "label": "5",
-          "value": 196
+          "value": 154
         },
         {
           "label": "6",
-          "value": 81
+          "value": 75
         },
         {
           "label": "7",
-          "value": 12
+          "value": 8
         }
       ]
     }

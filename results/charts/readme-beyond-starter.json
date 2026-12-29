@@ -1,5 +1,5 @@
 {
-  "title": "Setup instructions beyond the starter template",
+  "title": "READMEs that go beyond the starter template",
   "subtitle": "Public AI-built apps, 1599 repositories",
   "unit": "number of repositories",
   "series": [
@@ -7,7 +7,7 @@
       "name": "Repositories",
       "points": [
         {
-          "label": "Has written setup instructions",
+          "label": "Says more than the starter template",
           "value": 881
         },
         {

@@ -13,6 +13,11 @@
 # ---------------------------------------------------------------------------
 private/
 
+# Internal stack profile. Counts only, no project names, but it is Kleovia's
+# own working material and not part of the published study. Kept out of the
+# repository, and NOT deleted when private/ is deleted.
+internal/
+
 # ---------------------------------------------------------------------------
 # Dependencies and build output
 # ---------------------------------------------------------------------------

@@ -35,7 +35,7 @@ Handover check: /Users/sam/projects/bakery-orders
 
 4 of 6 met
 
-  [x] Setup instructions
+  [x] README goes beyond the starter template
       The README has 186 words of its own beyond the starter template.
   [ ] Database changes saved
       The project uses a database, but no migration files are saved in it.
@@ -71,7 +71,7 @@ in place.
 
 | # | Check | In place when |
 | --- | --- | --- |
-| 1 | Setup instructions | A README exists and says more than the starter template |
+| 1 | README goes beyond the starter template | A README exists and says more than the starter template |
 | 2 | Database changes saved | Migration files are committed |
 | 3 | Settings listed | An example settings file exists, such as `.env.example` |
 | 4 | Exact versions pinned | A lock file is committed |
@@ -102,7 +102,7 @@ owner, URL or anything else that could identify a project.
 
 The first run, on 29 December 2026, covered 1,600 public repositories: 1,148
 built with Lovable and 452 built with Bolt. Of those, 27.5% had an example
-settings file, 55.1% had setup instructions beyond the starter template, and
+settings file, 55.1% had a README that says more than the starter template, and
 46.8% had at least one test. The totals are in
 [`results/totals.json`](results/totals.json) and the limits of what they can
 support are set out in [`METHOD.md`](METHOD.md).
