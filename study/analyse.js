@@ -36,7 +36,7 @@ const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10);
 function emptyTally() {
   const byCheck = {};
   for (const check of CHECKS) byCheck[check.id] = { met: 0, notMet: 0, notApplicable: 0, errors: 0 };
-  return { repos: 0, byCheck, metDistribution: {}, truncatedListings: 0, excluded: { tooSmall: 0, truncatedTree: 0 } };
+  return { repos: 0, byCheck, truncatedListings: 0, excluded: { tooSmall: 0, truncatedTree: 0 } };
 }
 
 function record(tally, results, truncated) {
@@ -51,10 +51,13 @@ function record(tally, results, truncated) {
     else if (result.status === NA) { slot.notApplicable += 1; }
     else { slot.errors += 1; }
   }
-  const key = `${met} of ${applicable}`;
-  tally.metDistribution[key] = (tally.metDistribution[key] ?? 0) + 1;
   tally.metCounts ??= {};
   tally.metCounts[met] = (tally.metCounts[met] ?? 0) + 1;
+  // How many checks applied is published too: a project where two checks do not
+  // apply can hold at most five, so the distribution of basics in place cannot
+  // be read without it.
+  tally.applicableCounts ??= {};
+  tally.applicableCounts[applicable] = (tally.applicableCounts[applicable] ?? 0) + 1;
 }
 
 function summarise(tally) {
@@ -73,6 +76,7 @@ function summarise(tally) {
     repositories: tally.repos,
     checks,
     basicsMetCounts: tally.metCounts ?? {},
+    checksApplicableCounts: tally.applicableCounts ?? {},
     excludedFromAnalysis: tally.excluded,
   };
 }
@@ -223,9 +227,10 @@ function writeCharts(totals, splitPublishable) {
   // 3. How many of the basics one project holds at once.
   const dist = totals.overall.basicsMetCounts;
   writeFileSync(join(dir, 'basics-met-per-project.json'), JSON.stringify({
-    title: 'How many handover basics one project holds',
+    title: 'How many of the seven handover basics one project holds',
     subtitle: `Public AI-built apps, ${totals.sample.total} repositories`,
     unit: 'number of repositories',
+    note: 'Checks that do not apply to a project count as not held, so a project where two checks do not apply can appear no higher than five. The number of checks that applied is in totals.json as checksApplicableCounts.',
     series: [{
       name: 'Repositories',
       points: Array.from({ length: 8 }, (_, i) => ({ label: `${i}`, value: dist[i] ?? 0 })),

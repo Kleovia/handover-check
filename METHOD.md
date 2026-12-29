@@ -1,0 +1,328 @@
+# Method
+
+How the handover basics study was run, precisely enough to repeat it.
+
+- **Method version:** 1.0.0 (recorded in every results file, with a fingerprint
+  of the files that make the decisions)
+- **Scope:** public GitHub repositories built with Lovable or with Bolt
+- **Data source:** GitHub's official REST and GraphQL APIs only. No page
+  scraping. Rate limits are respected per endpoint and the collector backs off
+  when a limit response comes back.
+
+## What is published and what is not
+
+Totals only. No repository name, owner name, URL or any other detail that could
+identify a project appears in `results/`, in this document or in the report.
+`study/verify-privacy.js` checks the published files against the private working
+list and fails the run if anything identifying got through.
+
+The working list lives in `private/`, which git ignores. It never leaves the
+machine and is deleted once the report is approved; the final report records the
+deletion.
+
+No repository owner was contacted in any way. The study never opens an issue,
+pull request, star, follow or email, and every API call it makes is a read.
+
+## Never looking for secrets
+
+A file that might hold a secret is refused in one place, `core/secret-guard.js`,
+which sits below the checks so that no check can reach one:
+
+- `.env` and `.env.*` in any folder
+- anything whose name suggests keys, tokens, credentials or passwords
+- private key and keystore files
+
+An example settings file such as `.env.example` is evidence for check 3. Its
+**name** is all that is used. Its contents are never read, and asking to read it
+throws. This is covered by tests.
+
+Only what each check needs is read: the list of file names, `package.json`,
+`requirements.txt`, `supabase/config.toml` and the README.
+
+## Finding the projects
+
+### Platform markers
+
+A marker had to be something the platform itself writes, that a developer has no
+reason to edit, and that is **independent of the README**. A frame built from
+README text would have biased check 1 directly: a project that rewrote its
+README would have dropped out of the sample precisely because it passed the
+check the study most wants to measure.
+
+Markers are applied in two stages.
+
+| Stage | What it does |
+| --- | --- |
+| Frame | A GitHub code-search query that finds candidate repositories |
+| Confirm | The marker is re-checked against the repository's own file list and manifest after collection. A candidate that does not confirm is dropped. |
+
+| Platform | Frame query | Confirmed by |
+| --- | --- | --- |
+| Lovable | `lovable-tagger in:file filename:package.json` | `lovable-tagger` in the dependencies of `package.json` |
+| Bolt | `path:.bolt` | a `.bolt/config.json`, `.bolt/prompt` or `.bolt/ignore` file |
+
+`lovable-tagger` is the Vite plugin Lovable scaffolds into every project it
+creates. `.bolt/` is the directory Bolt writes into every project it creates.
+
+### How the markers were verified
+
+A pilot of about 50 repositories per platform was run before the full run, as
+follows.
+
+**Lovable.** 74 of 80 candidates confirmed (93%). The six that did not were
+repositories where `package.json` is not at the top level, so the manifest the
+search matched was never fetched. They are dropped rather than guessed at.
+
+**Bolt.** The frame proved noisy, and the pilot is what caught it. `path:.bolt`
+also matches an unrelated tool that writes its own `.bolt/` directory containing
+`.bolt/pins.lock` and `.bolt/policy`. Because those files are small, they
+concentrate in the smallest file-size strata: in the pilot, 27 of 77 eligible
+candidates in the two smallest strata were this other tool. All 27 were rejected
+by the confirm stage.
+
+Checked directly against repositories that do hold a `.bolt/` directory, the
+confirm rule agreed in 60 of 60 cases, and in a stratum sampled separately it
+accepted 44 of 45 and correctly rejected the one that was the other tool. The
+conclusion drawn was that the marker is reliable **with** the confirm stage and
+should not be relied on without it.
+
+**Known effect of confirming.** A project that has since deleted the platform's
+scaffolding no longer confirms and leaves the sample. Projects that removed the
+scaffolding, which may be those taken furthest from the platform, are therefore
+under-represented.
+
+### Who is included
+
+A repository is eligible when all of the following hold.
+
+| Rule | Threshold |
+| --- | --- |
+| Not a fork | `isFork` false |
+| Not archived | `isArchived` false |
+| Not a template | `isTemplate` false |
+| Public and not empty | public, non-empty, not disabled |
+| Recently worked on | pushed within the last 12 months |
+| Has a default branch | a default branch exists |
+| Not Kleovia's or Komplyo's | owner is neither |
+| Enough files to be a real app | at least 8 source files outside the platform's own scaffold |
+
+"Source files" means files with a code extension (`.ts`, `.tsx`, `.js`, `.jsx`,
+`.vue`, `.svelte`, `.py`, `.go`, `.rb`, `.php`, and similar), excluding
+`node_modules/`, build output, and `components/ui/`, which is the shadcn/ui
+component set the Lovable starter scaffolds and which is not the project's own
+code. Without that exclusion a bare starter counts as roughly fifty files and
+would pass as a real app.
+
+The eight-file threshold is applied in `study/analyse.js` rather than during
+collection, so it can be changed without fetching anything again. `results/
+totals.json` reports the headline at thresholds of 4, 8, 16 and 24 files so the
+effect of the choice is visible.
+
+A repository whose file listing the host cut short is dropped, because every
+path-based check would be unreliable for it.
+
+Duplicates are removed by repository id during collection.
+
+### How the sample was drawn
+
+GitHub returns at most 1,000 results for any one search query, which is far
+fewer than the number of matching files. Each frame query is therefore cut into
+file-size strata, and the sample is drawn from every stratum in proportion to
+the number of matches that stratum holds. The counts each stratum returned are
+recorded in `results/totals.json` under `collection`, so the draw can be
+audited without the private list.
+
+More candidates are drawn than are needed, because eligibility and confirmation
+remove some: 2.2 candidates per repository wanted for Lovable, and 4.5 for Bolt,
+both measured in the pilot. Bolt needs a deeper draw because fewer of its public
+repositories have been pushed to in the last 12 months, and because its frame
+catches the unrelated tool described above.
+
+### Known limits of the sample
+
+These are limits of what the numbers can support, and the report states them.
+
+1. **Public repositories only.** Private business apps are not visible and may
+   differ. This is the main limit.
+2. **Not a random sample.** Within each size stratum the sample is the head of
+   the order GitHub's search returns, which is not random and which the study
+   cannot control. It is spread across all strata to avoid depending on any one
+   slice.
+3. **Only repositories that are on GitHub at all.** Projects that were never
+   pushed to GitHub, or that are not indexed by code search, cannot appear.
+   Pushing a project to GitHub is itself a choice a more engaged developer
+   makes, so the sample may hold more carefully kept projects than the full
+   population.
+4. **Only repositories that still carry the marker**, as described above.
+5. **A working rebuild was not tested.** Showing it would mean building each
+   project, which is out of scope. The report says so plainly.
+6. **Counts are of what a repository shows.** Something kept outside the
+   repository, such as a server function written in a hosted dashboard and never
+   committed, leaves no trace to count. Check 5 can only see what the repository
+   mentions.
+
+## The checks
+
+Each check answers from file names, manifests or README text. Each returns one
+of three answers:
+
+- **met** — the basic is in place
+- **not met** — the basic is missing
+- **not applicable** — the basic cannot apply to this project
+
+**Not applicable is kept out of that check's denominator.** A project with no
+database is not recorded as missing its database migrations. Every percentage in
+`results/` is over the repositories where the check applies, and the applicable
+count is published alongside it.
+
+A check that could not be completed is recorded as an **error**, separately from
+"not met", so a fault in the collector can never be published as a missing
+basic. Error counts appear in `results/totals.json`.
+
+### 1. Setup instructions — *a manual*
+
+**Met when** a README exists at the top level of the repository and contains at
+least **40 words that are not part of a recognised starter template**.
+
+A README in a subfolder does not count: someone taking the project over starts
+at the top.
+
+*How "more than the starter template" is decided.* Rather than guess at the
+template text, it was measured. READMEs that still carry an unmistakable starter
+anchor, such as "Welcome to your Lovable project" or "Changes made via Lovable
+will be committed automatically to this repo", were collected, and every
+normalised line appearing in at least 20% of them was taken to be template
+boilerplate. The resulting line list is frozen in `core/readme-templates.json`
+and used identically by the study and the free tool. Deriving it is
+`study/derive-templates.js`.
+
+Normalising strips code fences, URLs, link targets, images and markdown
+punctuation, and lowercases what is left, so a starter template still matches
+after the project id in its links changes. Lines of fewer than three words are
+headings or fragments and count towards neither side.
+
+*Checked against known starters.* Of seven READMEs in the pilot that were
+unmistakably the Lovable starter, six scored 0 to 5 novel words and the seventh
+scored 45, having had a real paragraph added to it. READMEs that were not
+starters had a median of 213 novel words. The threshold of 40 words sits in the
+gap between the two, not inside either.
+
+*What this check does not say.* It measures whether a README says more than the
+starter template, which is what the check is defined as. A README can pass by
+describing the project without giving install steps. The report does not claim
+more than the check measures.
+
+### 2. Database changes saved — *data*
+
+**Met when** at least one migration file is committed:
+
+- `supabase/migrations/**.sql`
+- `prisma/migrations/**.sql`
+- `drizzle/**.sql` or `drizzle/meta/_journal.json`
+- `migrations/**.{sql,js,ts,py,rb}`, `db/migrate/**.rb`, `alembic/versions/**.py`
+
+**Not applicable when** there is no sign of a database: no database dependency
+in the manifest and no `supabase/`, `prisma/` or `drizzle/` folder. Also not
+applicable when the only database is Firebase, which has no migration files to
+save.
+
+*Edge case decided here.* The brief lists this check without a condition, but a
+project with no database at all cannot save database changes, and counting it as
+missing them would overstate the finding. It is counted as not applicable
+instead, and the applicable count is published so the denominator is visible.
+**This is a judgement worth confirming.**
+
+A Prisma schema with no migrations folder is **not met**: a schema records the
+shape wanted, not the steps to get a database there.
+
+### 3. Settings listed — *keys and secrets*
+
+**Met when** a file whose **name** marks it as an example settings file exists:
+`.env.example`, `.env.sample`, `.env.template`, `.env.local.example`,
+`env.example`, `example.env` and similar.
+
+Judged by file name only. The file is never opened. A real `.env` does not count
+and is never read.
+
+### 4. Exact versions pinned — *code*
+
+**Met when** a lock file is committed: `package-lock.json`,
+`npm-shrinkwrap.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`, `bun.lock`,
+`poetry.lock`, `Pipfile.lock`, `uv.lock`, `pdm.lock`, `Cargo.lock`, `go.sum`,
+`composer.lock`, `Gemfile.lock`, `pubspec.lock` or `Package.resolved`. A
+`requirements.txt` in which every line is pinned with `==` also counts.
+
+**Not applicable when** there is no dependency manifest at all, so there are no
+versions to pin.
+
+### 5. Server functions saved — *code*
+
+**Met when** code for every server function the project shows sign of is in the
+repository: a `supabase/functions/<name>/` folder holding at least one code
+file. `_shared/` is a helpers folder, not a function.
+
+**Not met when** `supabase/config.toml` declares a function under
+`[functions.<name>]` whose code is not in the repository. This is the real
+handover failure: a function that runs in production but exists nowhere a new
+developer can find it.
+
+**Not applicable when** there is no sign the project uses server functions at
+all: no `supabase/functions/` folder and no function declared in
+`supabase/config.toml`.
+
+*Limit, stated plainly.* A function created in a hosted dashboard and never
+committed leaves no trace in the repository, so this check cannot see it. The
+check therefore understates how often server function code is missing, and the
+report says so.
+
+### 6. Tests present — *code*
+
+**Met when** at least one test file exists, or `package.json` has a real `test`
+script.
+
+Test files are recognised as `*.test.*` and `*.spec.*`, anything under
+`__tests__/`, `test/`, `tests/`, `spec/`, `cypress/e2e/`, `e2e/` or
+`playwright/`, and the Python, Go and Ruby naming conventions. Files under
+`node_modules/` and build output never count.
+
+The placeholder script npm writes by default, `echo "Error: no test specified"
+&& exit 1`, is **not met**: it runs no tests.
+
+### 7. Licence stated — *accounts and ownership, informational*
+
+**Met when** a `LICENSE`, `LICENCE`, `COPYING` or `UNLICENSE` file exists at the
+top level, in either spelling, or GitHub records a licence for the repository.
+
+Informational, as the brief marks it. It is reported but drawn no conclusion
+from.
+
+### Not tested
+
+**A working rebuild.** Showing that an app rebuilds would mean building each
+project, which is out of scope, and building strangers' code is not something
+this study does. The report states that this item was not tested.
+
+## Reproducing a run
+
+```sh
+cp .env.example .env            # then put a GitHub token in .env
+npm test                        # 39 tests over the checks and the tool
+node study/collect.js --pilot   # verify the markers first
+node study/collect.js           # the full run, writing to private/
+node study/derive-templates.js  # freeze the starter-README fingerprint
+node study/analyse.js           # totals -> results/
+node study/verify-privacy.js    # prove results/ holds nothing identifying
+```
+
+A fine-grained token with **Public repositories (read-only)** is enough. The
+token is read from `.env`, which git ignores, and is never printed or logged.
+
+`study/analyse.js` makes no network calls and is deterministic: run twice on the
+same `private/` sample it produces the same numbers. Collection and analysis are
+separate so the thresholds and the check definitions can be changed and the
+numbers recomputed without fetching anything again.
+
+The study repeats every six months with a fresh sample. Each run records its
+method version and a fingerprint of the files that make the decisions, so a
+change to a check that was not matched by a version bump is still visible when
+two runs are compared.

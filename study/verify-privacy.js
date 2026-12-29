@@ -18,8 +18,17 @@ import { join } from 'node:path';
 import { CHECKS } from '../core/checks.js';
 import { PLATFORMS } from './markers.js';
 
-const RESULTS_DIR = 'results';
-const PRIVATE_DIR = 'private';
+// Folder names the method itself has to mention. A string beginning with one of
+// these is a file path, not a repository.
+const METHOD_PATH_SEGMENTS = new Set([
+  'supabase', 'prisma', 'drizzle', 'src', 'test', 'tests', 'spec', 'db',
+  'alembic', 'components', 'core', 'study', 'check', 'results', 'private',
+  'node_modules', 'bolt', 'docs', 'cypress', 'e2e', 'playwright', 'dist',
+  'build', 'migrations', 'migrate', 'functions', 'versions', 'meta', 'ui',
+]);
+
+const DEFAULT_RESULTS_DIR = 'results';
+const DEFAULT_PRIVATE_DIR = 'private';
 
 function filesUnder(dir) {
   const out = [];
@@ -38,10 +47,10 @@ function collectStrings(value, into = []) {
   return into;
 }
 
-function privateRepoIds() {
+function privateRepoIds(privateDir) {
   const ids = new Set();
   for (const platform of Object.keys(PLATFORMS)) {
-    const path = join(PRIVATE_DIR, `sample-${platform}.jsonl`);
+    const path = join(privateDir, `sample-${platform}.jsonl`);
     if (!existsSync(path)) continue;
     for (const line of readFileSync(path, 'utf8').split('\n')) {
       if (!line.trim()) continue;
@@ -51,15 +60,13 @@ function privateRepoIds() {
   return ids;
 }
 
-function main() {
-  if (!existsSync(RESULTS_DIR)) {
-    console.error('No results/ to check. Run study/analyse.js first.');
-    process.exit(1);
-  }
-
+/**
+ * @returns {string[]} every privacy failure found; empty means the files are clean.
+ */
+export function findPrivacyFailures(resultsDir = DEFAULT_RESULTS_DIR, privateDir = DEFAULT_PRIVATE_DIR) {
   const failures = [];
-  const ids = privateRepoIds();
-  const files = filesUnder(RESULTS_DIR).filter((f) => f.endsWith('.json'));
+  const ids = privateRepoIds(privateDir);
+  const files = filesUnder(resultsDir).filter((f) => f.endsWith('.json'));
 
   for (const file of files) {
     const raw = readFileSync(file, 'utf8');
@@ -69,9 +76,11 @@ function main() {
     for (const s of strings) {
       if (/https?:\/\//i.test(s)) failures.push(`${file}: contains a URL (${s.slice(0, 60)})`);
       if (/github\.com/i.test(s)) failures.push(`${file}: mentions github.com`);
-      // owner/name shaped, excluding the file paths the method has to name
+      // owner/name shaped, excluding the file paths the method has to name.
+      // The first segment is compared on its own: the matcher drops a leading
+      // dot, so ".bolt/config.json" arrives here as "bolt/config.json".
       const m = s.match(/\b[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/[A-Za-z0-9._-]{1,100}\b/);
-      if (m && !/^(supabase|prisma|drizzle|src|test|tests|db|alembic|components|core|study|check|results|private|node_modules|\.bolt|docs)\//.test(m[0])) {
+      if (m && !METHOD_PATH_SEGMENTS.has(m[0].split('/')[0].toLowerCase())) {
         failures.push(`${file}: looks like a repository name (${m[0]})`);
       }
     }
@@ -82,13 +91,25 @@ function main() {
     }
   }
 
+  return { failures, fileCount: files.length, idCount: ids.size };
+}
+
+function main() {
+  if (!existsSync(DEFAULT_RESULTS_DIR)) {
+    console.error('No results/ to check. Run study/analyse.js first.');
+    process.exit(1);
+  }
+
+  const { failures, fileCount, idCount } = findPrivacyFailures();
+
   if (failures.length > 0) {
     console.error('PRIVACY CHECK FAILED');
     for (const f of failures.slice(0, 40)) console.error('  ' + f);
     process.exit(1);
   }
 
-  console.log(`privacy check passed: ${files.length} result file(s), ${ids.size} private ids, none present.`);
+  console.log(`privacy check passed: ${fileCount} result file(s), ${idCount} private ids, none present.`);
 }
 
-main();
+// Only run when invoked directly, so the check can also be imported by tests.
+if (process.argv[1] && process.argv[1].endsWith('verify-privacy.js')) main();
