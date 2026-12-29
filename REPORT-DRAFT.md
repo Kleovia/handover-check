@@ -1,11 +1,11 @@
-# Handover basics in public AI-built apps
+# How handover-ready are AI-built apps? A study of 1,600 public Lovable and Bolt projects (December 2026)
 
 **Draft for review. Not for publishing.**
 
-More than four in ten public AI-built apps still carry the README they started
-with: of 1,599 public repositories built with Lovable or with Bolt, 44.9% had no
-README of their own, either because it was still the starter template or because
-there was no README at all.
+More than four in ten public AI-built apps have no README of their own: of 1,599
+public repositories built with Lovable or with Bolt, 44.9% had no README beyond
+the starter template, either because it was still the template or because there
+was no README at all.
 
 ## What was measured
 
@@ -29,7 +29,7 @@ rather than counted as missing the basic, and the number it applies to is given.
 | At least one test | 24.7% | 1,600 |
 | An example settings file naming what the app needs | 27.5% | 1,600 |
 | Database changes saved as migration files | 77.5% | 903 |
-| Server function code kept in the project | 97.3% | 515 |
+| Server function code kept in the project | 99.6% | 514 |
 | Exact dependency versions pinned in a lock file | 98.3% | 1,591 |
 | A licence file stating the terms of use | 12.3% | 1,600 |
 
@@ -40,21 +40,16 @@ Read the other way round:
 - **1,160 of 1,600** had no example settings file.
 - **203 of 903** that use a database had no migration files saved.
 
-Counting how many of the seven each project holds at once, the middle of the
-range is three. Eight projects of 1,600 held all seven, and 237 held five or
-more. This count treats a check that cannot apply to a project as not held, so a
-project where two checks do not apply cannot appear above five.
-
 ### On tests
 
 The figure for tests counts a project as having one only if it holds a test of
 its own. Two things are not counted.
 
-The first is a scaffolded example test. Lovable creates `src/test/example.test.ts`
-in projects it generates; 40 of these files were read and all 40 were identical,
-containing a single assertion that `true` is `true`. It says nothing about the
-app around it. Counting it would have recorded 326 projects as having tests when
-what they have is the file they were given.
+The first is a scaffolded example test. 326 Lovable projects contain the same
+example test file, `src/test/example.test.ts`; 40 of these files were read and
+all 40 were identical, containing a single assertion that `true` is `true`. It
+says nothing about the app around it. Counting it would have recorded those 326
+projects as having tests when what they have is the file they were given.
 
 The second is a test command with nothing to run. Twenty-eight projects had a
 command such as `vitest run` in their manifest but no test file anywhere; such a
@@ -81,15 +76,35 @@ supplied and nothing in the project records what they are.
 So the absence of an example settings file is, for about four in five of the
 projects looked at, a gap rather than a design choice.
 
+### On server function code
+
+This figure, 99.6%, is the weakest of the seven and should be read with care. It
+can only see a server function that the repository itself mentions: a function
+folder that is present but holds no code. Two projects of 514 were in that
+state. A function created in a hosted dashboard and never committed leaves no
+trace in a repository, and `supabase/config.toml`, which can record that a
+function exists, is deliberately not read by this study. The figure therefore
+says that function folders in these repositories almost always contain code. It
+does not say that these apps keep all of their server functions in the
+repository, and it should not be quoted as though it did.
+
 ### Two basics that are mostly in place
 
-Lock files are in place in 98.3% of projects: both platforms commit one by
-default, so this is a basic their users get without doing anything.
+Lock files are in place in 98.3% of projects: nearly every project has one.
 
 Licence files are in place in 12.3%. This is recorded for information only and
-no conclusion is drawn from it: a licence is a choice about how others may use
-the code, and most of these projects are someone's own app rather than something
-meant to be reused.
+no conclusion is drawn from it. A licence governs how others may use the code,
+which is a separate question from handing over.
+
+## Also noticed
+
+Two further facts, counted across the same 1,600 repositories.
+
+- **1,541 projects, 96.3%, state no version of Node.** The project does not
+  record which version of the language runtime it was built against.
+- **834 Lovable projects, 72.6% of the 1,148 in the sample, commit both a Bun
+  lock file and an npm lock file.** The two record dependency versions
+  separately and can disagree with each other.
 
 ## By platform
 
@@ -102,7 +117,7 @@ for Lovable and 452 for Bolt.
 | At least one test | 22.3% | 30.8% |
 | An example settings file | 21.3% | 43.1% |
 | Database migrations saved | 77.1% | 78.2% |
-| Server function code in the project | 97.2% | 97.4% |
+| Server function code in the project | 99.7% | 99.4% |
 | Exact versions pinned | 98.8% | 97.1% |
 | A licence file | 12.6% | 11.5% |
 
@@ -126,10 +141,8 @@ what each one puts into a project when it creates it.
   be rebuilt and run by someone new was not checked. Doing that would mean
   building each project, which was out of scope. A project can hold all seven
   basics and still not rebuild.
-- **Only what a repository shows.** A server function written in a hosted
-  dashboard and never committed leaves no trace in a repository, so it cannot be
-  counted. The figure for server function code is therefore an optimistic one:
-  it reflects projects whose functions appear in the repository at all.
+- **Only what a repository shows.** Anything kept outside the repository, such
+  as a server function written in a hosted dashboard, leaves no trace to count.
 - **Projects that removed the platform's scaffolding** are not in the sample,
   because that scaffolding is how a repository was identified as built with
   either tool. Projects taken furthest from the platform are under-represented.
@@ -144,11 +157,11 @@ what each one puts into a project when it creates it.
 ## How it was done
 
 Public repositories built with each tool were found through GitHub's official
-API, using a file each platform writes into every project it creates, and never
-using README text, which would have skewed the README figure. Each candidate was
-then re-checked against its own files, which removed 372 repositories that did
-not confirm, including an unrelated tool that writes a directory of the same
-name as one of the markers.
+API, using marker files the platforms add to projects, and never using README
+text, which would have skewed the README figure. Each candidate was then
+re-checked against its own files, which removed 372 repositories that did not
+confirm, including an unrelated tool that writes a directory of the same name as
+one of the markers.
 
 No repository is named here and none will be. Only totals were recorded. No
 repository owner was contacted in any way, no file that might hold a secret was

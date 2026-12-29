@@ -103,11 +103,29 @@ test('check 5: function code present is met', async () => {
   assert.equal(r.status, MET);
 });
 
-test('check 5: a function declared in config but absent is not met', async () => {
+test('check 5: a function folder holding no code is not met', async () => {
   const r = await statusOf({
-    'supabase/config.toml': '[functions.send-invoice]\nverify_jwt = false\n',
+    'supabase/functions/send-invoice/README.md': 'todo',
   }, 'server-functions');
   assert.equal(r.status, NOT_MET);
+  assert.match(r.detail, /no code/);
+});
+
+test('check 5 never opens supabase/config.toml', async () => {
+  // The file can carry project settings, so this project leaves it unread.
+  const files = {
+    'supabase/config.toml': '[functions.send-invoice]\nverify_jwt = false\n',
+    'supabase/functions/send-invoice/index.ts': 'export default () => {}',
+  };
+  const index = new MemoryFileIndex(files);
+  const opened = [];
+  const realRead = index.readText.bind(index);
+  index.readText = async (path) => { opened.push(path); return realRead(path); };
+  await runChecks(index);
+  assert.ok(
+    !opened.some((p) => /config\.toml$/i.test(p)),
+    `config.toml must not be read; reads were ${JSON.stringify(opened)}`
+  );
 });
 
 test('check 5: a shared helper alone is not a function', async () => {

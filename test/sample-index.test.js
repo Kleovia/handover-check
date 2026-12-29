@@ -9,14 +9,13 @@ import { WRITTEN_README } from './helpers.js';
 // fails with an error status, which is how that bug shows up.
 const complete = {
   paths: [
-    'README.md', 'package.json', 'requirements.txt', 'supabase/config.toml',
+    'README.md', 'package.json', 'requirements.txt',
     'supabase/migrations/20260101_init.sql', 'supabase/functions/send/index.ts',
     'package-lock.json', 'LICENSE', 'src/app.test.ts', '.env.example',
   ],
   readmePath: 'README.md',
   readme: WRITTEN_README,
   packageJson: JSON.stringify({ name: 'a', dependencies: { '@supabase/supabase-js': '^2' } }),
-  supabaseConfig: '[functions.send]\n',
   requirements: 'flask==3.0.0\n',
   license: 'mit',
   treeTruncated: false,
@@ -48,7 +47,6 @@ test('the study and the free tool agree on the same project', async () => {
     const files = {
       'README.md': complete.readme,
       'package.json': complete.packageJson,
-      'supabase/config.toml': complete.supabaseConfig,
       'requirements.txt': complete.requirements,
       'supabase/migrations/20260101_init.sql': 'create table t();',
       'supabase/functions/send/index.ts': 'export default () => {}',

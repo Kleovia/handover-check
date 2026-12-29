@@ -75,7 +75,7 @@ in place.
 | 2 | Database changes saved | Migration files are committed |
 | 3 | Settings listed | An example settings file exists, such as `.env.example` |
 | 4 | Exact versions pinned | A lock file is committed |
-| 5 | Server functions saved | Server function code is in the project |
+| 5 | Server functions saved | Every server function folder holds code |
 | 6 | Tests present | At least one test file, or a real test command |
 | 7 | Licence stated | A licence file exists |
 
@@ -101,9 +101,9 @@ Lovable and with Bolt, and publishes totals only — never a repository name,
 owner, URL or anything else that could identify a project.
 
 The first run, on 29 December 2026, covered 1,600 public repositories: 1,148
-built with Lovable and 452 built with Bolt. Of those, 27.5% had an example
-settings file, 55.1% had a README that says more than the starter template, and
-46.8% had at least one test. The totals are in
+built with Lovable and 452 built with Bolt. Of those, 55.1% had a README that says
+more than the starter template, 27.5% had an example settings file, and 24.7%
+had a test of their own. The totals are in
 [`results/totals.json`](results/totals.json) and the limits of what they can
 support are set out in [`METHOD.md`](METHOD.md).
 

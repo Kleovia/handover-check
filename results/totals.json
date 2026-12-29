@@ -2,7 +2,7 @@
   "study": "Handover basics in public AI-built apps",
   "runDate": "2026-12-29",
   "methodVersion": "1.0.0",
-  "methodFingerprint": "3cca37db7d75",
+  "methodFingerprint": "382d913e58aa",
   "pilot": false,
   "sample": {
     "total": 1600,
@@ -135,13 +135,13 @@
         "percentNotMet": 1.7
       },
       "server-functions": {
-        "met": 501,
-        "notMet": 14,
-        "notApplicable": 1085,
+        "met": 512,
+        "notMet": 2,
+        "notApplicable": 1086,
         "errors": 0,
-        "applicable": 515,
-        "percentMet": 97.3,
-        "percentNotMet": 2.7
+        "applicable": 514,
+        "percentMet": 99.6,
+        "percentNotMet": 0.4
       },
       "tests-present": {
         "met": 395,
@@ -162,21 +162,27 @@
         "percentNotMet": 87.7
       }
     },
+    "alsoNoticed": {
+      "statesNoNodeVersion": 1541,
+      "statesNoNodeVersionPercent": 96.3,
+      "commitsBunAndNpmLock": 846,
+      "commitsBunAndNpmLockPercent": 52.9
+    },
     "basicsMetCounts": {
       "0": 2,
       "1": 287,
-      "2": 385,
-      "3": 411,
-      "4": 278,
-      "5": 154,
-      "6": 75,
+      "2": 382,
+      "3": 409,
+      "4": 281,
+      "5": 155,
+      "6": 76,
       "7": 8
     },
     "checksApplicableCounts": {
       "4": 9,
       "5": 688,
-      "6": 389,
-      "7": 514
+      "6": 390,
+      "7": 513
     },
     "excludedFromAnalysis": {
       "tooSmall": 28,
@@ -225,13 +231,13 @@
           "percentNotMet": 1.2
         },
         "server-functions": {
-          "met": 350,
-          "notMet": 10,
-          "notApplicable": 788,
+          "met": 358,
+          "notMet": 1,
+          "notApplicable": 789,
           "errors": 0,
-          "applicable": 360,
-          "percentMet": 97.2,
-          "percentNotMet": 2.8
+          "applicable": 359,
+          "percentMet": 99.7,
+          "percentNotMet": 0.3
         },
         "tests-present": {
           "met": 256,
@@ -252,20 +258,26 @@
           "percentNotMet": 87.4
         }
       },
+      "alsoNoticed": {
+        "statesNoNodeVersion": 1125,
+        "statesNoNodeVersionPercent": 98,
+        "commitsBunAndNpmLock": 834,
+        "commitsBunAndNpmLockPercent": 72.6
+      },
       "basicsMetCounts": {
         "0": 2,
         "1": 239,
-        "2": 292,
-        "3": 284,
-        "4": 197,
-        "5": 78,
+        "2": 289,
+        "3": 283,
+        "4": 200,
+        "5": 79,
         "6": 53,
         "7": 3
       },
       "checksApplicableCounts": {
         "5": 589,
-        "6": 200,
-        "7": 359
+        "6": 201,
+        "7": 358
       },
       "excludedFromAnalysis": {
         "tooSmall": 9,
@@ -313,13 +325,13 @@
           "percentNotMet": 2.9
         },
         "server-functions": {
-          "met": 151,
-          "notMet": 4,
+          "met": 154,
+          "notMet": 1,
           "notApplicable": 297,
           "errors": 0,
           "applicable": 155,
-          "percentMet": 97.4,
-          "percentNotMet": 2.6
+          "percentMet": 99.4,
+          "percentNotMet": 0.6
         },
         "tests-present": {
           "met": 139,
@@ -340,13 +352,19 @@
           "percentNotMet": 88.5
         }
       },
+      "alsoNoticed": {
+        "statesNoNodeVersion": 416,
+        "statesNoNodeVersionPercent": 92,
+        "commitsBunAndNpmLock": 12,
+        "commitsBunAndNpmLockPercent": 2.7
+      },
       "basicsMetCounts": {
         "1": 48,
         "2": 93,
-        "3": 127,
+        "3": 126,
         "4": 81,
         "5": 76,
-        "6": 22,
+        "6": 23,
         "7": 5
       },
       "checksApplicableCounts": {

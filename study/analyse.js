@@ -47,7 +47,13 @@ const marginOfError = (n) => (n > 0 ? Math.round(1.96 * Math.sqrt(0.25 / n) * 10
 function emptyTally() {
   const byCheck = {};
   for (const check of CHECKS) byCheck[check.id] = { met: 0, notMet: 0, notApplicable: 0, errors: 0 };
-  return { repos: 0, byCheck, truncatedListings: 0, excluded: { tooSmall: 0, truncatedTree: 0 } };
+  return {
+    repos: 0, byCheck, truncatedListings: 0,
+    excluded: { tooSmall: 0, truncatedTree: 0 },
+    // Two facts worth reporting beside the checks, counted over exactly the
+    // same repositories so the figures can be read together.
+    noticed: { declaresNode: 0, bunAndNpmLock: 0 },
+  };
 }
 
 function record(tally, results, truncated) {
@@ -86,6 +92,12 @@ function summarise(tally) {
   return {
     repositories: tally.repos,
     checks,
+    alsoNoticed: {
+      statesNoNodeVersion: tally.repos - tally.noticed.declaresNode,
+      statesNoNodeVersionPercent: pct(tally.repos - tally.noticed.declaresNode, tally.repos),
+      commitsBunAndNpmLock: tally.noticed.bunAndNpmLock,
+      commitsBunAndNpmLockPercent: pct(tally.noticed.bunAndNpmLock, tally.repos),
+    },
     basicsMetCounts: tally.metCounts ?? {},
     checksApplicableCounts: tally.applicableCounts ?? {},
     excludedFromAnalysis: tally.excluded,
@@ -109,6 +121,11 @@ async function analysePlatform(platform, overall, sensitivity) {
 
     const sourceCount = sourceFiles(index).length;
     const { results } = await runChecks(index);
+    const pkg = await index.readJson('package.json');
+    const declaresNode = !!pkg?.engines?.node;
+    const bunAndNpm = index.has('bun.lockb') || index.has('bun.lock')
+      ? index.has('package-lock.json')
+      : false;
 
     // Sensitivity: the same repository counted at each candidate threshold.
     for (const threshold of SENSITIVITY_THRESHOLDS) {
@@ -124,6 +141,10 @@ async function analysePlatform(platform, overall, sensitivity) {
 
     record(tally, results, rec.treeTruncated);
     record(overall, results, rec.treeTruncated);
+    for (const t of [tally, overall]) {
+      if (declaresNode) t.noticed.declaresNode += 1;
+      if (bunAndNpm) t.noticed.bunAndNpmLock += 1;
+    }
   }
   return tally;
 }

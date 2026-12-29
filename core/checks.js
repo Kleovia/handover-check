@@ -212,34 +212,38 @@ async function checkVersionsPinned(index) {
 }
 
 async function checkServerFunctions(index) {
-  const functionFiles = index.match(/(^|\/)supabase\/functions\/[^/]+\/.+\.(ts|js|tsx|mjs)$/i)
+  // supabase/config.toml is not read. It can carry project settings, so this
+  // project leaves it alone; the cost is that a function declared there but
+  // never committed can no longer be detected. What remains visible is a
+  // function folder that holds no code, and that is all this check now tests.
+  const CODE = /\.(ts|js|tsx|mjs)$/i;
+  const under = index.match(/(^|\/)supabase\/functions\/[^/]+\/.+/i)
     .filter((p) => !/\/_shared\//i.test(p));
-  const functionDirs = new Set(
-    functionFiles.map((p) => p.match(/supabase\/functions\/([^/]+)\//i)?.[1]).filter(Boolean)
-  );
 
-  const configPath = index.resolve('supabase/config.toml');
-  let declared = [];
-  if (configPath) {
-    const toml = await index.readText(configPath);
-    if (toml) {
-      declared = [...toml.matchAll(/^\s*\[functions\.([A-Za-z0-9_-]+)\]/gm)].map((m) => m[1]);
-    }
+  const allDirs = new Set();
+  const dirsWithCode = new Set();
+  for (const path of under) {
+    const name = path.match(/supabase\/functions\/([^/]+)\//i)?.[1];
+    if (!name) continue;
+    allDirs.add(name);
+    if (CODE.test(path)) dirsWithCode.add(name);
   }
 
-  const usesFunctions = functionDirs.size > 0 || declared.length > 0;
-  if (!usesFunctions) {
+  if (allDirs.size === 0) {
     return { status: NA, detail: 'No sign that this project uses Supabase server functions.' };
   }
 
-  const missing = declared.filter((name) => !functionDirs.has(name));
-  if (functionDirs.size === 0) {
-    return { status: NOT_MET, detail: `${declared.length} server function${declared.length === 1 ? ' is' : 's are'} set up, but the code is not in the project.` };
+  const empty = [...allDirs].filter((name) => !dirsWithCode.has(name));
+  if (empty.length > 0) {
+    return {
+      status: NOT_MET,
+      detail: `${empty.length} server function folder${empty.length === 1 ? '' : 's'} hold${empty.length === 1 ? 's' : ''} no code.`,
+    };
   }
-  if (missing.length > 0) {
-    return { status: NOT_MET, detail: `${missing.length} server function${missing.length === 1 ? "'s" : "s'"} code is not in the project.` };
-  }
-  return { status: MET, detail: `Code for ${functionDirs.size} server function${functionDirs.size === 1 ? '' : 's'} is saved in the project.` };
+  return {
+    status: MET,
+    detail: `Code for ${dirsWithCode.size} server function${dirsWithCode.size === 1 ? '' : 's'} is saved in the project.`,
+  };
 }
 
 async function checkTests(index, ctx) {

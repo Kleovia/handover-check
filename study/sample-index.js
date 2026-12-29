@@ -6,7 +6,7 @@ import { FileIndex } from '../core/file-index.js';
 import { assertReadable } from '../core/secret-guard.js';
 
 export class SampleFileIndex extends FileIndex {
-  /** @param {{paths:string[], readmePath:string|null, readme:string|null, packageJson:string|null, supabaseConfig:string|null, requirements:string|null, license:string|null, treeTruncated:boolean}} record */
+  /** @param {{paths:string[], readmePath:string|null, readme:string|null, packageJson:string|null, requirements:string|null, license:string|null, treeTruncated:boolean}} record */
   constructor(record) {
     super(record.paths, {
       truncated: record.treeTruncated,
@@ -15,7 +15,6 @@ export class SampleFileIndex extends FileIndex {
     this.#texts = new Map();
     if (record.readmePath && record.readme != null) this.#texts.set(record.readmePath, record.readme);
     if (record.packageJson != null) this.#texts.set('package.json', record.packageJson);
-    if (record.supabaseConfig != null) this.#texts.set('supabase/config.toml', record.supabaseConfig);
     if (record.requirements != null) this.#texts.set('requirements.txt', record.requirements);
   }
 

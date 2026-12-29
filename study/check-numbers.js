@@ -68,10 +68,29 @@ for (const check of CHECKS) {
 // Distribution claims.
 const met = totals.overall.basicsMetCounts;
 const sum = (from) => Object.entries(met).reduce((a, [k, v]) => a + (Number(k) >= from ? v : 0), 0);
+// The draft need not make these claims; when it does, they must be right.
 const fivePlus = sum(5);
-mustState('five or more basics held', fivePlus);
-mustNotMisstate('five or more basics held', fivePlus, [sum(4), sum(6), sum(3)], /five or more/i);
-mustState('all seven basics held', met['7'] ?? 0);
+if (/five or more/i.test(draft)) {
+  mustState('five or more basics held', fivePlus);
+  mustNotMisstate('five or more basics held', fivePlus, [sum(4), sum(6), sum(3)], /five or more/i);
+}
+if (/all seven/i.test(draft)) mustState('all seven basics held', met['7'] ?? 0);
+
+// The two facts reported beside the checks.
+const noticed = totals.overall.alsoNoticed;
+const lovableNoticed = totals.byPlatform.lovable?.alsoNoticed;
+if (/node version/i.test(draft)) {
+  mustState('projects stating no Node version', noticed.statesNoNodeVersion);
+  if (!statesPercent(noticed.statesNoNodeVersionPercent)) {
+    problems.push(`projects stating no Node version: the draft does not state ${noticed.statesNoNodeVersionPercent}%`);
+  }
+}
+if (/lock file/i.test(draft) && lovableNoticed) {
+  mustState('Lovable projects with two lock files', lovableNoticed.commitsBunAndNpmLock);
+  if (!statesPercent(lovableNoticed.commitsBunAndNpmLockPercent)) {
+    problems.push(`Lovable projects with two lock files: the draft does not state ${lovableNoticed.commitsBunAndNpmLockPercent}%`);
+  }
+}
 
 // Marker confirmation.
 const unconfirmed = Object.values(totals.collection ?? {})

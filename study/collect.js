@@ -197,7 +197,6 @@ function textQuery(batch) {
     const want = [];
     if (repo.readmePath) want.push(`readme: object(expression: "HEAD:${repo.readmePath}") { ... on Blob { text isTruncated } }`);
     if (repo.pkgPath) want.push(`pkg: object(expression: "HEAD:${repo.pkgPath}") { ... on Blob { text } }`);
-    if (repo.supabaseConfigPath) want.push(`sbconfig: object(expression: "HEAD:${repo.supabaseConfigPath}") { ... on Blob { text } }`);
     if (repo.requirementsPath) want.push(`requirements: object(expression: "HEAD:${repo.requirementsPath}") { ... on Blob { text } }`);
     if (want.length === 0) return '';
     return `
@@ -264,7 +263,6 @@ async function collectPlatform(gh, platform, args, runMeta) {
         treeTruncated: tree.truncated,
         readmePath: paths.find((p) => !p.includes('/') && README_AT_ROOT.test(p)) ?? null,
         pkgPath: paths.find((p) => p === 'package.json') ?? null,
-        supabaseConfigPath: paths.find((p) => /^supabase\/config\.toml$/i.test(p)) ?? null,
         requirementsPath: paths.find((p) => /^requirements\.txt$/i.test(p)) ?? null,
       });
     }
@@ -316,7 +314,6 @@ async function collectPlatform(gh, platform, args, runMeta) {
         readmePath: repo.readmePath,
         readme: got.readme?.text ?? null,
         packageJson: pkgText,
-        supabaseConfig: got.sbconfig?.text ?? null,
         requirements: got.requirements?.text ?? null,
       }) + '\n');
       written += 1;
