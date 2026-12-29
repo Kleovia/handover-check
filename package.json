@@ -1,0 +1,28 @@
+{
+  "name": "handover-check",
+  "version": "0.1.0",
+  "description": "Checks whether an AI-built app holds the basics a new developer would need to take it over.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "handover-check": "check/cli.js"
+  },
+  "files": [
+    "core/",
+    "check/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node check/cli.js",
+    "test": "node --test \"test/*.test.js\"",
+    "study:pilot": "node study/collect.js --pilot",
+    "study:collect": "node study/collect.js",
+    "study:aggregate": "node study/aggregate.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

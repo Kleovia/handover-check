@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------------------
+# Secrets. Never commit a real token.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Private working data.
+# The raw repository list is private, non-publishable working data (brief
+# rule 6). Everything under private/ stays local and is deleted once the
+# report is approved.
+# ---------------------------------------------------------------------------
+private/
+
+# ---------------------------------------------------------------------------
+# Dependencies and build output
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---------------------------------------------------------------------------
+# Logs, caches, OS and editor noise
+# ---------------------------------------------------------------------------
+*.log
+npm-debug.log*
+.cache/
+coverage/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---------------------------------------------------------------------------
+# Internal planning documents.
+# The study brief quotes the Kleovia specification and records an unfinished
+# trademark search. This repository is intended to be made public, so the brief
+# is kept local. Remove this line if Raj wants it published.
+# ---------------------------------------------------------------------------
+docs/github-study-brief.md
