@@ -139,6 +139,8 @@ figure is accurate to within **3.26 points** overall, and the two platform
 figures for migrations are less exact than the others in the table. A difference
 smaller than the relevant interval should not be read as a difference.
 
+Figures counted over fewer projects have wider margins, and the study method lists each one.
+
 No comparison or ranking between the two platforms is intended or supported by
 these numbers. The two groups differ in ways the study did not measure,
 including how long each platform has existed, what people build with it, and
