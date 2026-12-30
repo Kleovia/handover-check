@@ -34,9 +34,13 @@ wider. Database migrations are the main case: they were counted only in the 903
 projects that use a database, so that figure is accurate to within **3.26
 points** overall, **4.14 points** for Lovable (559 projects) and **5.28 points**
 for Bolt (344 projects). The lock file figure was counted over 1,591 projects,
-443 of them Bolt, which gives 2.46 and 4.66 points. No finite-population
-correction is applied: the number of public repositories built with either tool
-is unknown, and leaving it out gives the wider, more cautious interval.
+443 of them Bolt, which gives 2.46 and 4.66 points. The README figure was
+counted over 1,599 projects, 1,147 of them Lovable, because the check could not
+be completed for one Lovable repository. That gives 2.45 and 2.89 points, the
+same as the whole-sample and Lovable margins to two decimal places. No
+finite-population correction is applied: the number of public repositories built
+with either tool is unknown, and leaving it out gives the wider, more cautious
+interval.
 
 **Bolt fell short of the 1,000 aim, at 452.** The frame was drawn 4.5 times
 deeper than the target and still returned only 1,681 unique candidates, of which
