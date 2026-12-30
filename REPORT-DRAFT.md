@@ -1,4 +1,4 @@
-# How handover-ready are AI-built apps? A study of 1,600 public Lovable and Bolt projects (December 2026)
+# How handover-ready are AI-built apps? A study of 1,600 public Lovable and Bolt projects (Edition 1, December 2026)
 
 **Draft for review. Not for publishing.**
 
