@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check REPORT-DRAFT.md against the wording rules the brief sets.
+// Check REPORT-DRAFT.md against the study's wording rules.
 //
 // These are rules a machine can hold to, so they are held to mechanically
 // rather than by eye:
@@ -17,17 +17,17 @@
 import { readFileSync } from 'node:fs';
 
 const BANNED = [
-  { re: /\bguarantee(d|s)?\b/i, why: 'the brief forbids "guaranteed"' },
-  { re: /\bprove[sdn]?\b/i, why: 'the brief forbids "proves"' },
-  { re: /\bbullet[- ]?proof\b/i, why: 'the brief forbids "bulletproof"' },
+  { re: /\bguarantee(d|s)?\b/i, why: 'the wording rules forbid "guaranteed"' },
+  { re: /\bprove[sdn]?\b/i, why: 'the wording rules forbid "proves"' },
+  { re: /\bbullet[- ]?proof\b/i, why: 'the wording rules forbid "bulletproof"' },
   { re: /\bbuilder[- ]?proof\b/i, why: 'not to be used until the trademark search is finished' },
-  { re: /\bworst\b/i, why: 'the brief forbids ranking words' },
-  { re: /\bbest\b/i, why: 'the brief forbids ranking words' },
-  { re: /\bcareless\b/i, why: 'the brief forbids judging words' },
-  { re: /\bfails?\b/i, why: 'the brief forbids "fails"; say "not met" or "no ... found"' },
-  { re: /\bfailing\b/i, why: 'the brief forbids judging words' },
-  { re: /\b(better|worse) than\b/i, why: 'the brief forbids ranking the platforms' },
-  { re: /\b(sloppy|lazy|negligent|irresponsible)\b/i, why: 'the brief forbids judging words' },
+  { re: /\bworst\b/i, why: 'the wording rules forbid ranking words' },
+  { re: /\bbest\b/i, why: 'the wording rules forbid ranking words' },
+  { re: /\bcareless\b/i, why: 'the wording rules forbid judging words' },
+  { re: /\bfails?\b/i, why: 'the wording rules forbid "fails"; say "not met" or "no ... found"' },
+  { re: /\bfailing\b/i, why: 'the wording rules forbid judging words' },
+  { re: /\b(better|worse) than\b/i, why: 'the wording rules forbid ranking the platforms' },
+  { re: /\b(sloppy|lazy|negligent|irresponsible)\b/i, why: 'the wording rules forbid judging words' },
 ];
 
 const REQUIRED = [
@@ -58,9 +58,9 @@ function main() {
   const mentions = [...text.matchAll(/\bKleovia\b/g)];
   if (mentions.length === 0) problems.push('missing: Kleovia is never named as the company that ran the study');
   if (mentions.length > 1) {
-    problems.push(`Kleovia is named ${mentions.length} times; the brief asks for once, at the end`);
+    problems.push(`Kleovia is named ${mentions.length} times; the wording rules ask for once, at the end`);
   } else if (mentions.length === 1 && mentions[0].index < text.length * 0.75) {
-    problems.push('Kleovia is named too early; the brief asks for it at the end');
+    problems.push('Kleovia is named too early; the wording rules ask for it at the end');
   }
 
   if (problems.length > 0) {

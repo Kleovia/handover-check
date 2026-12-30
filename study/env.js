@@ -1,6 +1,6 @@
 // Loads the local .env into process.env without ever printing its contents.
 //
-// Brief rule 7: Raj creates the token and puts it in .env himself; the token is
+// The person running the study creates the token and puts it in .env; the token is
 // never printed, logged or committed. Nothing in this module returns the token
 // value to a caller that might log it -- callers ask for it by name and hand it
 // straight to the HTTP layer.

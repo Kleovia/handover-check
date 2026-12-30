@@ -1,6 +1,6 @@
 // A hard stop on reading anything that might hold a secret.
 //
-// Brief rule 5: never open a file named .env or .env.*, or any file whose name
+// Rule: never open a file named .env or .env.*, or any file whose name
 // suggests keys, tokens or credentials. For an example settings file such as
 // .env.example, check only that the name exists -- never read the contents.
 //

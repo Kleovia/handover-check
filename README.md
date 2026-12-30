@@ -13,13 +13,14 @@ This repository holds two things:
 
 ## Check your own project
 
-Needs [Node.js](https://nodejs.org) 18 or newer. Nothing to install, no account,
-and no network calls.
+Needs [Node.js](https://nodejs.org) 18 or newer, and [Git](https://git-scm.com).
+No account, and the check itself makes no network calls. `npx` downloads the
+tool from this repository the first time you run it.
 
 ```sh
-npx handover-check            # check the current folder
-npx handover-check ../my-app  # check another folder
-npx handover-check --json     # machine-readable output
+npx github:Kleovia/handover-check            # check the current folder
+npx github:Kleovia/handover-check ../my-app  # check another folder
+npx github:Kleovia/handover-check --json     # machine-readable output
 ```
 
 Or from a clone of this repository:

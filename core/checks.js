@@ -290,7 +290,7 @@ async function checkLicence(index) {
 }
 
 // ---------------------------------------------------------------------------
-// Definitions, in the order the brief lists them
+// Definitions, in the order the study lists them
 // ---------------------------------------------------------------------------
 
 export const CHECKS = [

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Prove that nothing identifying reached results/.
 //
-// Brief rule 3 says totals only: never publish, commit or log a repository
+// Totals only: never publish, commit or log a repository
 // name, owner name, URL or any detail that could identify a project. This
 // checks the published files against the private sample rather than trusting
 // that the aggregation was written correctly.

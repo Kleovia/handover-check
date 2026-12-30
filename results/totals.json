@@ -16,7 +16,7 @@
     "minimumSourceFiles": 8
   },
   "marginOfErrorPercentagePoints": {
-    "note": "At 95% confidence, taken at p = 0.5 so the figure holds for every check. A difference smaller than these is not a difference.",
+    "note": "At 95% confidence, taken at p = 0.5. Each margin holds for a figure counted over that many repositories: the whole sample, or one platform. A check counted over fewer repositories, because it does not apply to every project, has a wider margin; database migrations, counted in 903 projects, are accurate to within 3.26 points overall. A difference smaller than the relevant margin should not be read as a difference.",
     "overall": 2.45,
     "byPlatform": {
       "lovable": 2.89,

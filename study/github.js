@@ -1,6 +1,6 @@
 // A small GitHub API client.
 //
-// Brief rule 1: GitHub's official API only, no page scraping; stay inside the
+// GitHub's official API only, no page scraping; stay inside the
 // published rate limits and back off when a limit response comes back.
 //
 // Backoff policy, in the order GitHub documents:

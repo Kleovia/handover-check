@@ -131,11 +131,13 @@ for Lovable and 452 for Bolt.
 | Exact versions pinned | 98.8% | 97.1% |
 | A licence file | 12.6% | 11.5% |
 
-At 95% confidence, a figure drawn from the whole sample is accurate to within
+At 95% confidence, a figure counted across the whole sample is accurate to within
 **2.45 percentage points**, a Lovable figure to within **2.89 points**, and a
-Bolt figure to within **4.61 points**. Those intervals are computed at the point
-where a proportion is widest, so they hold for every check in the table. A
-difference smaller than the relevant interval is not a difference.
+Bolt figure to within **4.61 points**. Database migrations are the exception,
+because they were counted only in the 903 projects that use a database. That
+figure is accurate to within **3.26 points** overall, and the two platform
+figures for migrations are less exact than the others in the table. A difference
+smaller than the relevant interval should not be read as a difference.
 
 No comparison or ranking between the two platforms is intended or supported by
 these numbers. The two groups differ in ways the study did not measure,

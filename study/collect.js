@@ -2,7 +2,7 @@
 // Collect the study sample.
 //
 // Network work only. Everything it learns is written to private/, which git
-// ignores and which is deleted once the report is approved (brief rule 6).
+// ignores and which is deleted once the report is approved.
 // Nothing identifying ever leaves this folder: study/analyse.js reads it and
 // writes totals only.
 //
@@ -25,11 +25,13 @@ import { createReadStream } from 'node:fs';
 import { join } from 'node:path';
 import { requireToken } from './env.js';
 import { GitHub } from './github.js';
-import { PLATFORMS, EXCLUDED_OWNERS, strataQueries } from './markers.js';
+import { PLATFORMS, excludedOwners, strataQueries } from './markers.js';
 
 const PRIVATE_DIR = 'private';
 const MONTHS_ELIGIBLE = 12;
 const SAFE_NAME = /^[A-Za-z0-9._-]+$/;
+// Read once, after .env has been loaded.
+let excluded;
 
 function parseArgs(argv) {
   const args = { pilot: false, target: 1000, resume: false, platforms: Object.keys(PLATFORMS) };
@@ -152,7 +154,7 @@ function eligibility(meta, cutoffIso) {
   if (meta.isTemplate) return 'template';
   if (!meta.pushedAt || meta.pushedAt < cutoffIso) return 'stale';
   const owner = meta.nameWithOwner.split('/')[0].toLowerCase();
-  if (EXCLUDED_OWNERS.has(owner)) return 'excluded-owner';
+  if ((excluded ??= excludedOwners()).has(owner)) return 'excluded-owner';
   if (!meta.defaultBranchRef?.name) return 'no-branch';
   return null;
 }
@@ -340,6 +342,9 @@ async function collectPlatform(gh, platform, args, runMeta) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const gh = new GitHub(requireToken(), { log: (m) => log('   ' + m) });
+  if (!process.env.STUDY_EXCLUDED_OWNERS) {
+    log('Note: STUDY_EXCLUDED_OWNERS is not set in .env, so only Kleovia\'s own repositories are excluded.');
+  }
 
   ensurePrivateDir();
   const runMeta = {

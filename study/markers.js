@@ -60,8 +60,15 @@ export const PLATFORMS = {
   },
 };
 
-/** Owners excluded by the brief. */
-export const EXCLUDED_OWNERS = new Set(['kleovia', 'komplyo']);
+/**
+ * Owners whose repositories are never studied: Kleovia's own projects, or its
+ * parent company's. Kleovia is listed here; further owners are read from
+ * STUDY_EXCLUDED_OWNERS in the local .env, as a comma-separated list.
+ */
+export function excludedOwners(env = process.env) {
+  const extra = (env.STUDY_EXCLUDED_OWNERS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return new Set(['kleovia', ...extra]);
+}
 
 export function strataQueries(platform) {
   const def = PLATFORMS[platform];

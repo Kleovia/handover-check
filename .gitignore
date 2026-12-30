@@ -7,9 +7,9 @@
 
 # ---------------------------------------------------------------------------
 # Private working data.
-# The raw repository list is private, non-publishable working data (brief
-# rule 6). Everything under private/ stays local and is deleted once the
-# report is approved.
+# The raw repository list is private, non-publishable working data.
+# Everything under private/ stays local and is deleted once the report is
+# approved.
 # ---------------------------------------------------------------------------
 private/
 
@@ -47,9 +47,6 @@ Thumbs.db
 .vscode/
 
 # ---------------------------------------------------------------------------
-# Internal planning documents.
-# The study brief quotes the Kleovia specification and records an unfinished
-# trademark search. This repository is intended to be made public, so the brief
-# is kept local. Remove this line if Raj wants it published.
+# Local working notes, never published.
 # ---------------------------------------------------------------------------
 docs/github-study-brief.md

@@ -24,17 +24,24 @@ Run on 29 December 2026, method version 1.0.0.
 1,075 Lovable and 1,020 Bolt not pushed to in the last 12 months, 13 and 32
 templates, and 1 archived.
 
-At 95% confidence, computed at the point where a proportion is widest so that
-it holds for every check, a figure from the whole sample is accurate to within
+At 95% confidence, a figure counted across the whole sample is accurate to within
 **2.45 percentage points**, a Lovable figure to within **2.89 points**, and a
-Bolt figure to within **4.61 points**. No finite-population correction is
-applied: the number of public repositories built with either tool is unknown,
-and leaving it out gives the wider, more cautious interval.
+Bolt figure to within **4.61 points**. Each margin is computed at the point where
+a proportion is widest, so it holds for any figure counted over that many
+repositories. It does not hold for a figure counted over fewer. A check that does
+not apply to every project is counted over fewer repositories, and its margin is
+wider. Database migrations are the main case: they were counted only in the 903
+projects that use a database, so that figure is accurate to within **3.26
+points** overall, **4.14 points** for Lovable (559 projects) and **5.28 points**
+for Bolt (344 projects). The lock file figure was counted over 1,591 projects,
+443 of them Bolt, which gives 2.46 and 4.66 points. No finite-population
+correction is applied: the number of public repositories built with either tool
+is unknown, and leaving it out gives the wider, more cautious interval.
 
 **Bolt fell short of the 1,000 aim, at 452.** The frame was drawn 4.5 times
 deeper than the target and still returned only 1,681 unique candidates, of which
 628 were eligible: fewer of Bolt's public repositories have been pushed to in the
-last 12 months. Because 452 is above the 300 the brief sets as the threshold for
+last 12 months. Because 452 is above the 300 set before the run as the threshold for
 publishing the platform split, the split is published, with the wider margin of
 error that a smaller sample carries stated in the report: about 5 percentage
 points either way for Bolt, against about 3 for Lovable.
@@ -139,7 +146,7 @@ A repository is eligible when all of the following hold.
 | Public and not empty | public, non-empty, not disabled |
 | Recently worked on | pushed within the last 12 months |
 | Has a default branch | a default branch exists |
-| Not Kleovia's or Komplyo's | owner is neither |
+| Not Kleovia's own | not one of Kleovia's own projects, or its parent company's |
 | Enough files to be a real app | at least 8 source files outside the platform's own scaffold |
 
 "Source files" means files with a code extension (`.ts`, `.tsx`, `.js`, `.jsx`,
@@ -273,7 +280,7 @@ in the manifest and no `supabase/`, `prisma/` or `drizzle/` folder. Also not
 applicable when the only database is Firebase, which has no migration files to
 save.
 
-*Edge case decided here.* The brief lists this check without a condition, but a
+*Edge case decided here.* The study's plan listed this check without a condition, but a
 project with no database at all cannot save database changes, and counting it as
 missing them would overstate the finding. It is counted as not applicable
 instead, and the applicable count is published so the denominator is visible.
@@ -397,8 +404,8 @@ count.
    checked and none had tests in an unusual place. Such a command reports
    success having tested nothing.
 
-This is stricter than the brief's wording, which asks for "at least one test
-file or test script". The evidence above is why. With the looser rule the figure
+This is stricter than the study's original plan, which asked for "at least one
+test file or test script". The evidence above is why. With the looser rule the figure
 reads 46.8%; with this one it reads 24.7%, and the report states both.
 
 ### 7. Licence stated — *accounts and ownership, informational*
@@ -406,7 +413,7 @@ reads 46.8%; with this one it reads 24.7%, and the report states both.
 **Met when** a `LICENSE`, `LICENCE`, `COPYING` or `UNLICENSE` file exists at the
 top level, in either spelling, or GitHub records a licence for the repository.
 
-Informational, as the brief marks it. It is reported but drawn no conclusion
+Informational, as the study's plan marked it. It is reported but drawn no conclusion
 from.
 
 ### Not tested
@@ -419,14 +426,14 @@ this study does. The report states that this item was not tested.
 
 ```sh
 cp .env.example .env            # then put a GitHub token in .env
-npm test                        # 39 tests over the checks and the tool
+npm test                        # the tests over the checks and the tool
 node study/collect.js --pilot   # verify the markers first
 node study/collect.js           # the full run, writing to private/
 node study/derive-templates.js  # freeze the starter-README fingerprint
 node study/analyse.js           # totals -> results/
 node study/verify-privacy.js    # prove results/ holds nothing identifying
 node study/check-numbers.js    # every figure in the draft matches the totals
-node study/check-wording.js    # the draft keeps to the brief's wording rules
+node study/check-wording.js    # the draft keeps to the study's wording rules
 ```
 
 `check-numbers.js` recomputes every figure the draft states from

@@ -5,7 +5,7 @@
 // and writes only counts and percentages to results/. Re-running it on the same
 // sample gives the same numbers, which is what makes the study reproducible.
 //
-// Brief rule 3: totals only. No repository name, owner, URL or any other
+// Totals only. No repository name, owner, URL or any other
 // identifying detail is ever written here. study/verify-privacy.js proves it.
 //
 //   node study/analyse.js
@@ -37,7 +37,8 @@ const pct = (n, d) => (d === 0 ? null : Math.round((n / d) * 1000) / 10);
  * Margin of error in percentage points, at 95% confidence.
  *
  * Taken at p = 0.5, which is the widest a proportion can be, so the figure
- * holds for every check rather than only for the one it was computed from.
+ * holds for any check counted over n repositories. A check that does not apply
+ * to every project is counted over fewer, and its margin is wider.
  * No finite-population correction is applied: the number of public
  * repositories built with either tool is not known, and leaving it out gives
  * the more cautious, wider interval.
@@ -164,6 +165,11 @@ async function main() {
   const sizes = Object.fromEntries(Object.entries(byPlatform).map(([k, v]) => [k, v.repos]));
   const splitPublishable = Object.values(sizes).every((n) => n >= MIN_FOR_SPLIT);
 
+  // Database migrations apply only to projects that use a database, so their
+  // margin is wider than the whole-sample one; the note states it.
+  const db = overall.byCheck['database-migrations'];
+  const dbApplicable = db.met + db.notMet;
+
   const totals = {
     study: 'Handover basics in public AI-built apps',
     runDate: new Date().toISOString().slice(0, 10),
@@ -178,7 +184,7 @@ async function main() {
       minimumSourceFiles: MIN_SOURCE_FILES,
     },
     marginOfErrorPercentagePoints: {
-      note: 'At 95% confidence, taken at p = 0.5 so the figure holds for every check. A difference smaller than these is not a difference.',
+      note: `At 95% confidence, taken at p = 0.5. Each margin holds for a figure counted over that many repositories: the whole sample, or one platform. A check counted over fewer repositories, because it does not apply to every project, has a wider margin; database migrations, counted in ${dbApplicable} projects, are accurate to within ${marginOfError(dbApplicable)} points overall. A difference smaller than the relevant margin should not be read as a difference.`,
       overall: marginOfError(overall.repos),
       byPlatform: Object.fromEntries(Object.entries(byPlatform).map(([k, v]) => [k, marginOfError(v.repos)])),
     },

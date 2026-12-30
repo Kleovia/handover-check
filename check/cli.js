@@ -18,7 +18,7 @@ const CHECKLIST_NAME = 'the handover checklist';
 const USAGE = `
 handover-check -- check whether a project holds the basics for a handover
 
-  npx handover-check [folder]
+  npx github:Kleovia/handover-check [folder]
 
   folder    the project to check. Defaults to the current folder.
 
