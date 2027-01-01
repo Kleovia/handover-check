@@ -1,7 +1,5 @@
 # How handover-ready are AI-built apps? A study of 1,600 public Lovable and Bolt projects (Edition 1, December 2026)
 
-**Draft for review. Not for publishing.**
-
 More than four in ten public AI-built apps have no README of their own: of 1,599
 public repositories built with Lovable or with Bolt, 44.9% had no README beyond
 the starter template, either because it was still the template or because there

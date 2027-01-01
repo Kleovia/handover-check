@@ -436,15 +436,15 @@ node study/collect.js           # the full run, writing to private/
 node study/derive-templates.js  # freeze the starter-README fingerprint
 node study/analyse.js           # totals -> results/
 node study/verify-privacy.js    # prove results/ holds nothing identifying
-node study/check-numbers.js    # every figure in the draft matches the totals
-node study/check-wording.js    # the draft keeps to the study's wording rules
+node study/check-numbers.js    # every figure in the report matches the totals
+node study/check-wording.js    # the report keeps to the study's wording rules
 ```
 
-`check-numbers.js` recomputes every figure the draft states from
+`check-numbers.js` recomputes every figure the report states from
 `results/totals.json` and compares them. A figure that was mistyped, or that was
 right for an earlier run and never updated, is the easiest thing to publish by
 mistake and the hardest to catch by eye; one such error was caught this way in
-this run. `check-wording.js` holds the draft to the wording rules that a machine
+this run. `check-wording.js` holds the report to the wording rules that a machine
 can hold it to.
 
 A fine-grained token with **Public repositories (read-only)** is enough. The

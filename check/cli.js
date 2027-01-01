@@ -11,8 +11,8 @@ import { LocalFileIndex } from '../core/file-index.js';
 import { runChecks, MET, NOT_MET, NA, ERROR } from '../core/checks.js';
 import { METHOD_VERSION } from '../core/method.js';
 
-// Supplied once the page is live. Kept as one constant so it is a one-line edit.
-const CHECKLIST_URL = 'https://kleovia.com/checklist';          // TODO: real URL
+// The checklist page on kleovia.com. Kept as one constant so it is a one-line edit.
+const CHECKLIST_URL = 'https://kleovia.com/checklist';
 const CHECKLIST_NAME = 'the handover checklist';
 
 const USAGE = `

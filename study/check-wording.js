@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Check REPORT-DRAFT.md against the study's wording rules.
+// Check REPORT.md against the study's wording rules.
 //
 // These are rules a machine can hold to, so they are held to mechanically
 // rather than by eye:
@@ -39,7 +39,7 @@ const REQUIRED = [
 ];
 
 function main() {
-  const file = process.argv[2] ?? 'REPORT-DRAFT.md';
+  const file = process.argv[2] ?? 'REPORT.md';
   const text = readFileSync(file, 'utf8');
   const problems = [];
 
@@ -51,7 +51,7 @@ function main() {
   }
 
   for (const { re, what } of REQUIRED) {
-    if (!re.test(text)) problems.push(`missing: the draft never ${what}`);
+    if (!re.test(text)) problems.push(`missing: the report never ${what}`);
   }
 
   // Kleovia once, at the end.
