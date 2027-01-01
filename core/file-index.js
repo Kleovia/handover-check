@@ -6,8 +6,8 @@
 //   LocalFileIndex   - a folder on disk (the free tool; no network)
 //   RemoteFileIndex  - a GitHub tree listing (the study)
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { assertReadable } from './secret-guard.js';
 
 /** Directories that are never part of a project's own source. */
@@ -23,6 +23,18 @@ export function isIgnoredPath(path) {
 }
 
 const MAX_READ_BYTES = 256 * 1024;
+
+/** True when `path` is `root` or inside it. Both must be real, absolute paths. */
+const isInside = (root, path) => path === root || path.startsWith(root.endsWith(sep) ? root : root + sep);
+
+/**
+ * Where a link points, as a real path. A broken link is judged by the path it
+ * names, so one that names somewhere outside the project is still left out.
+ */
+function linkTarget(full) {
+  try { return realpathSync(full); } catch { /* broken link */ }
+  try { return resolve(realpathSync(dirname(full)), readlinkSync(full)); } catch { return null; }
+}
 
 export class FileIndex {
   /**
@@ -84,9 +96,10 @@ export class FileIndex {
 }
 
 export class LocalFileIndex extends FileIndex {
-  constructor(root, paths, opts) {
+  constructor(root, paths, opts = {}) {
     super(paths, opts);
     this.root = root;
+    this.realRoot = opts.realRoot ?? realpathSync(root);
   }
 
   static fromDirectory(root, { maxFiles = 60_000 } = {}) {
@@ -104,6 +117,12 @@ export class LocalFileIndex extends FileIndex {
           if (IGNORED_DIRS.has(entry.name)) continue;
           walk(full);
         } else if (entry.isFile() || entry.isSymbolicLink()) {
+          // A file or folder that links to somewhere outside the project is
+          // left out, as if it were not there.
+          if (entry.isSymbolicLink()) {
+            const target = linkTarget(full);
+            if (!target || !isInside(realRoot, target)) continue;
+          }
           if (paths.length >= maxFiles) { truncated = true; return; }
           paths.push(relative(root, full).split(sep).join('/'));
         }
@@ -112,9 +131,10 @@ export class LocalFileIndex extends FileIndex {
 
     try { if (!statSync(root).isDirectory()) throw new Error('not a directory'); }
     catch { throw new Error(`Not a folder: ${root}`); }
+    const realRoot = realpathSync(root);
 
     walk(root);
-    return new LocalFileIndex(root, paths, { truncated });
+    return new LocalFileIndex(root, paths, { truncated, realRoot });
   }
 
   async readText(path) {
@@ -123,6 +143,8 @@ export class LocalFileIndex extends FileIndex {
     if (!real) return null;
     try {
       const full = join(this.root, real.split('/').join(sep));
+      // Never read anything that resolves outside the project folder.
+      if (!isInside(this.realRoot, realpathSync(full))) return null;
       if (statSync(full).size > MAX_READ_BYTES) return null;
       return readFileSync(full, 'utf8');
     } catch {

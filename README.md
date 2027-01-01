@@ -13,7 +13,7 @@ This repository holds two things:
 
 ## Check your own project
 
-Needs [Node.js](https://nodejs.org) 18 or newer, and [Git](https://git-scm.com).
+Needs [Node.js](https://nodejs.org) 22 or newer, and [Git](https://git-scm.com).
 No account, and the check itself makes no network calls. `npx` downloads the
 tool from this repository the first time you run it.
 
@@ -32,7 +32,7 @@ node check/cli.js ../my-app
 Example output:
 
 ```
-Handover check: /Users/sam/projects/bakery-orders
+Handover check: ~/projects/bakery-orders
 
 4 of 6 met
 

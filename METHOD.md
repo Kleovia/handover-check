@@ -84,7 +84,9 @@ removed from the working data and is no longer read.
 Only what each check needs is read. For the study that is the list of file
 names, `package.json`, `requirements.txt` and the README. The free
 command-line tool reads one file more, `supabase/config.toml`, taking function
-names from it and nothing else; see check 5.
+names from it and nothing else; see check 5. The tool also ignores any file or
+folder that links to somewhere outside the project folder, as if it were not
+there.
 
 ## Finding the projects
 
@@ -435,7 +437,7 @@ node study/collect.js --pilot   # verify the markers first
 node study/collect.js           # the full run, writing to private/
 node study/derive-templates.js  # freeze the starter-README fingerprint
 node study/analyse.js           # totals -> results/
-node study/verify-privacy.js    # prove results/ holds nothing identifying
+node study/verify-privacy.js    # check results/ holds nothing identifying
 node study/check-numbers.js    # every figure in the report matches the totals
 node study/check-wording.js    # the report keeps to the study's wording rules
 ```
